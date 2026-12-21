@@ -5,6 +5,7 @@ import {ArrowDownRight,ArrowUpRight,LoaderCircle,RefreshCw,TrendingUp} from 'luc
 import {formatUsd} from '@/lib/currency-format';
 import {isExternalMarketDataSource,MARKET_UI_REFRESH_INTERVAL_MS,type MarketQuote} from '@/lib/live-market';
 import {fetchWithTimeout} from '@/lib/client-fetch';
+import {getAccountModeDisplayName} from '@/lib/account-mode-display';
 
 type CryptoInstrument={id:string;symbol:string;name:string;baseAsset:string;quoteAsset:string;price:number|string;takerFee:number|string;updatedAt:string;lastUpdatedAt?:string;liveQuote:MarketQuote};
 type CryptoPosition={side:string;quantity:number|string;instrument:{id:string}};
@@ -12,6 +13,7 @@ const cryptoBases=new Set(['AUR','BTC','ETH']);
 const priceFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:8});
 
 export default function DashboardCryptoTrade({accountMode,cash,onTradeComplete}:{accountMode:'DEMO'|'REAL';cash:string|null;onTradeComplete:()=>void|Promise<void>}){
+ const accountModeDisplayName=getAccountModeDisplayName(accountMode);
  const [instruments,setInstruments]=useState<CryptoInstrument[]>([]);
  const [positions,setPositions]=useState<CryptoPosition[]>([]);
  const [selectedId,setSelectedId]=useState('');
@@ -35,7 +37,7 @@ export default function DashboardCryptoTrade({accountMode,cash,onTradeComplete}:
    ]);
    const [marketResult,positionResult,quoteResult]=await Promise.all([marketResponse.json(),positionResponse.json(),quoteResponse.json()]);
    if(!marketResponse.ok)throw new Error(marketResult.error||'Demo crypto prices are unavailable.');
-   if(!positionResponse.ok)throw new Error(positionResult.error||`${accountMode} positions are unavailable.`);
+   if(!positionResponse.ok)throw new Error(positionResult.error||`${accountModeDisplayName} positions are unavailable.`);
    const externalQuotes=(quoteResult.quotes as MarketQuote[]|undefined)?.filter(quote=>{
     const age=Date.now()-Date.parse(quote.updatedAt);
     return isExternalMarketDataSource(quote.source)&&!quote.isStale&&age>=-5_000&&age<=30_000&&Number.isFinite(quote.price)&&quote.price>0;
@@ -51,7 +53,7 @@ export default function DashboardCryptoTrade({accountMode,cash,onTradeComplete}:
    setError('');
   }  catch(exception){if(!controller.signal.aborted)setError(exception instanceof Error?exception.message:'Unable to load Demo crypto trading.');}
   finally{if(loadController.current===controller){loadController.current=null;setLoading(false)}}
- },[accountMode]);
+ },[accountModeDisplayName]);
 
  useEffect(()=>{
   void load();
@@ -82,7 +84,7 @@ export default function DashboardCryptoTrade({accountMode,cash,onTradeComplete}:
    const response=await fetchWithTimeout('/api/orders',{method:'POST',headers:{'content-type':'application/json','Idempotency-Key':window.crypto.randomUUID()},body:JSON.stringify({instrumentId:selected.id,side,type:'MARKET',quantity:amount,expectedPrice:selectedPrice,observedAt:selected.liveQuote.updatedAt})},10_000);
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'The Demo order was rejected.');
-   setNotice(`${side==='BUY'?'Bought':'Sold'} ${amount} ${selected.baseAsset} in ${accountMode}. ${String(result.status||'').replaceAll('_',' ')}.`);
+   setNotice(`${side==='BUY'?'Bought':'Sold'} ${amount} ${selected.baseAsset} in ${accountModeDisplayName}. ${String(result.status||'').replaceAll('_',' ')}.`);
    await load();
    await onTradeComplete();
   }catch(exception){setError(exception instanceof Error?exception.message:'Unable to submit the Demo order.');}
@@ -90,13 +92,13 @@ export default function DashboardCryptoTrade({accountMode,cash,onTradeComplete}:
  }
 
  return <section className="dashboard-panel card dashboard-crypto-trade" aria-labelledby="dashboard-crypto-title">
-  <div className="dashboard-panel-title"><div><h2 id="dashboard-crypto-title"><TrendingUp size={15} className="gold"/>Demo crypto trading</h2><p>Market orders use your {accountMode} virtual cash and positions.</p></div><span className={`status-pill ${accountMode==='DEMO'?'mode-demo':'mode-real'}`}>{accountMode}</span></div>
+  <div className="dashboard-panel-title"><div><h2 id="dashboard-crypto-title"><TrendingUp size={15} className="gold"/>Demo crypto trading</h2><p>Market orders use your {accountModeDisplayName} virtual cash and positions.</p></div><span className={`status-pill ${accountMode==='DEMO'?'mode-demo':'mode-real'}`}>{accountModeDisplayName}</span></div>
   {loading?<div className="crypto-trade-loading" role="status"><LoaderCircle size={16} className="animate-spin"/>Loading Demo prices</div>:!instruments.length?<div className="dashboard-empty"><div><b>No Demo crypto instruments available</b><p>Check back when crypto markets are enabled.</p></div></div>:<form className="crypto-trade-form" onSubmit={submit}>
    <div className="crypto-trade-market"><label>Crypto<select className="input" value={selectedId} onChange={event=>setSelectedId(event.target.value)}>{instruments.map(item=><option key={item.id} value={item.id}>{item.baseAsset}/USD · {item.name}</option>)}</select></label><div><span>Price</span><b>{selected?priceFormat.format(Number(selected.price)):'--'}</b></div></div>
    <div className="crypto-trade-controls"><div className="crypto-trade-side" role="group" aria-label="Trade side"><button type="button" className={side==='BUY'?'is-active':''} aria-pressed={side==='BUY'} onClick={()=>setSide('BUY')}><ArrowUpRight size={14}/>Buy</button><button type="button" className={side==='SELL'?'is-active is-sell':''} aria-pressed={side==='SELL'} onClick={()=>setSide('SELL')}><ArrowDownRight size={14}/>Sell</button></div><label>Quantity ({selected?.baseAsset||'crypto'})<input className="input" type="number" min="0.00000001" step="any" max={side==='SELL'?heldQuantity:undefined} value={quantity} onChange={event=>setQuantity(event.target.value)} inputMode="decimal" required/></label></div>
-   <div className="crypto-trade-summary"><span>{accountMode} cash <b>{formatUsd(availableCash)}</b></span><span>Held <b>{heldQuantity.toLocaleString('en-US',{maximumFractionDigits:8})} {selected?.baseAsset||''}</b></span><span>Est. fee <b>{formatUsd(fee)}</b></span><span>{side==='BUY'?'Est. total':'Est. proceeds'} <b>{formatUsd(side==='BUY'?notional+fee:notional)}</b></span></div>
-   {exceedsCash&&<p className="crypto-trade-error" role="status">Not enough {accountMode} cash for this order and estimated fee.</p>}
-   {exceedsPosition&&<p className="crypto-trade-error" role="status">You can sell up to your held {accountMode} quantity.</p>}
+   <div className="crypto-trade-summary"><span>{accountModeDisplayName} cash <b>{formatUsd(availableCash)}</b></span><span>Held <b>{heldQuantity.toLocaleString('en-US',{maximumFractionDigits:8})} {selected?.baseAsset||''}</b></span><span>Est. fee <b>{formatUsd(fee)}</b></span><span>{side==='BUY'?'Est. total':'Est. proceeds'} <b>{formatUsd(side==='BUY'?notional+fee:notional)}</b></span></div>
+   {exceedsCash&&<p className="crypto-trade-error" role="status">Not enough {accountModeDisplayName} cash for this order and estimated fee.</p>}
+   {exceedsPosition&&<p className="crypto-trade-error" role="status">You can sell up to your held {accountModeDisplayName} quantity.</p>}
    {error&&<p className="crypto-trade-error" role="alert">{error}</p>}
    {notice&&<p className="crypto-trade-notice" role="status">{notice}</p>}
    <div className="crypto-trade-footer"><small>Positions can gain or lose value as prices move.</small><button className="btn bg-gold text-black" type="submit" disabled={!selected||submitting||invalidQuantity||exceedsCash||exceedsPosition}>{submitting?'Submitting…':`${side==='BUY'?'Buy':'Sell'} ${selected?.baseAsset||'crypto'}`} {submitting?<LoaderCircle size={14} className="animate-spin"/>:null}</button><button className="crypto-trade-refresh" type="button" aria-label="Refresh crypto prices and positions" onClick={()=>void load()} disabled={submitting}><RefreshCw size={14}/></button></div>

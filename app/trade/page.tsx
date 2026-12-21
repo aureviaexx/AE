@@ -11,6 +11,7 @@ import {getOrCreateDeviceId,readWorkspaceState,workspaceStorageKey,writeWorkspac
 import {MINIMUM_ORDER_NOTIONAL_USD} from "@/lib/trade-constants";
 import { useTradingStore } from "@/lib/store";
 import {fetchWithTimeout} from "@/lib/client-fetch";
+import {getAccountModeDisplayName} from "@/lib/account-mode-display";
 import { io, type Socket } from "socket.io-client";
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import "./trade-polish.css";
@@ -147,6 +148,7 @@ export default function Trade() {
   const [accountDataRetry,setAccountDataRetry]=useState(0);
   const [clock,setClock]=useState(0);
   const accountMode=sessionStatus==='authenticated'?session?.user?.accountMode||'LOADING':'LOADING';
+  const accountModeDisplay=accountMode==='DEMO'||accountMode==='REAL'?getAccountModeDisplayName(accountMode):'';
   const [accountDataState,setAccountDataState]=useState<{accountMode:'DEMO'|'REAL'|null;status:'loading'|'ready'|'error'}>({accountMode:null,status:'loading'});
   const accountDataReady=accountDataState.accountMode===accountMode&&accountDataState.status==='ready';
   const accountDataStatus=accountDataState.accountMode===accountMode?accountDataState.status:'loading';
@@ -720,7 +722,7 @@ export default function Trade() {
     <div data-section="trade">
       <Nav />
       <main className="trade-terminal trade-workspace">
-        <header className="account-heading trade-page-heading"><div><span className="account-kicker">{accountMode==='LOADING'?translate('restoringAccountMode'):`${accountMode} ACCOUNT · ${translate('tradingWorkspace')}`}</span><h1>{translate('tradeMarkets')}</h1></div><div className="flex flex-wrap items-center gap-2"><Link className="btn bg-gold text-black" href="/day2">Day2 replay</Link><span className={`status-pill ${accountMode==='REAL'?'mode-real':'mode-demo'}`}>{accountMode==='LOADING'?'RESTORING':accountMode==='REAL'?'Real ONLY':'Demo ACCOUNT'}</span></div></header>
+        <header className="account-heading trade-page-heading"><div><span className="account-kicker">{accountMode==='LOADING'?translate('restoringAccountMode'):`${accountModeDisplay} ACCOUNT · ${translate('tradingWorkspace')}`}</span><h1>{translate('tradeMarkets')}</h1></div><div className="flex flex-wrap items-center gap-2"><Link className="btn bg-gold text-black" href="/day2">Day2 replay</Link><span className={`status-pill ${accountMode==='REAL'?'mode-real':'mode-demo'}`}>{accountMode==='LOADING'?'RESTORING':accountMode==='REAL'?'Real ONLY':'Demo ACCOUNT'}</span></div></header>
         {(accountMode==='REAL'||accountMode==='DEMO')?<>
         <div className="trade-workspace-grid grid gap-4 xl:grid-cols-[1fr_340px]">
           <section className="trade-market-card card min-h-[650px] p-5">
@@ -846,7 +848,7 @@ export default function Trade() {
               <label className="account-label">Order amount (USD)<input className="input" type="number" min={side==="BUY"?MINIMUM_ORDER_NOTIONAL_USD:"0.00000001"} step={side==="BUY"?"0.01":"any"} inputMode="decimal" required value={orderAmount} onChange={(event) => setOrderAmount(event.target.value)} placeholder="50.00"/></label>
               <p className="trade-estimate-note">{side==="BUY"?"Minimum $50.":"Partial sells must be at least $50; full available-asset sales may be smaller. Sell quantity is capped at available holdings."} Estimated quantity: {requestedQuantity.toLocaleString(undefined,{maximumFractionDigits:10})} {selectedBaseCurrency}.</p>
               {type !== "MARKET" && <label className="account-label">{type === "STOP" ? translate('stopPrice') : translate('limitPrice')}<input className="input" type="number" min="0.00000001" step="any" inputMode="decimal" required value={price} onChange={(event) => setPrice(event.target.value)} placeholder="0.00"/></label>}
-              <div className="trade-estimate" aria-live="polite"><div><span>Available Aurevia wallet · {accountMode} · {accountMode==='REAL'?tradeWalletCurrency:'USD'}</span><b>{accountDataStatus==='loading'?"Loading…":accountDataStatus==='error'?"Unavailable":formatWalletAmount(availableTradeBalance,accountMode==='REAL'?tradeWalletCurrency:'USD')}</b></div>{accountMode==='REAL'&&<><div><span>Reserved {side==='BUY'?'funds':'assets'} · {tradeWalletCurrency}</span><b>{formatWalletAmount(reservedTradeBalance,tradeWalletCurrency)}</b></div><div><span>Available to trade · {tradeWalletCurrency}</span><b>{formatWalletAmount(availableTradeBalance,tradeWalletCurrency)}</b></div>{side==='SELL'&&<div><span>Available quantity to sell</span><b>{accountDataReady?tradeWalletBalance?.availableBalance===null||tradeWalletBalance?.availableBalance===undefined?"—":availableSellQuantity.toLocaleString(undefined,{maximumFractionDigits:8}):"—"} {tradeWalletCurrency}</b></div>}<div><span>Provider {side==='BUY'?'ask':'bid'} · S2 indicative price</span><b>{formatWalletAmount(estimatedPrice,selectedQuoteCurrency)}</b></div></>}<div><span>{side==='BUY'?'Estimated required funds':'Estimated net proceeds'} · {accountMode==='REAL'?selectedQuoteCurrency:'USD'}</span><b>{formatWalletAmount(estimatedTradeValue,accountMode==='REAL'?selectedQuoteCurrency:'USD')}</b></div><div><span>{translate('estimatedFee')}</span><b>{cur?.takerFee===undefined?"Not configured":formatWalletAmount(estimatedFee,accountMode==='REAL'?selectedQuoteCurrency:'USD')}</b></div></div>
+              <div className="trade-estimate" aria-live="polite"><div><span>Available Aurevia wallet · {accountModeDisplay} · {accountMode==='REAL'?tradeWalletCurrency:'USD'}</span><b>{accountDataStatus==='loading'?"Loading…":accountDataStatus==='error'?"Unavailable":formatWalletAmount(availableTradeBalance,accountMode==='REAL'?tradeWalletCurrency:'USD')}</b></div>{accountMode==='REAL'&&<><div><span>Reserved {side==='BUY'?'funds':'assets'} · {tradeWalletCurrency}</span><b>{formatWalletAmount(reservedTradeBalance,tradeWalletCurrency)}</b></div><div><span>Available to trade · {tradeWalletCurrency}</span><b>{formatWalletAmount(availableTradeBalance,tradeWalletCurrency)}</b></div>{side==='SELL'&&<div><span>Available quantity to sell</span><b>{accountDataReady?tradeWalletBalance?.availableBalance===null||tradeWalletBalance?.availableBalance===undefined?"—":availableSellQuantity.toLocaleString(undefined,{maximumFractionDigits:8}):"—"} {tradeWalletCurrency}</b></div>}<div><span>Provider {side==='BUY'?'ask':'bid'} · S2 indicative price</span><b>{formatWalletAmount(estimatedPrice,selectedQuoteCurrency)}</b></div></>}<div><span>{side==='BUY'?'Estimated required funds':'Estimated net proceeds'} · {accountMode==='REAL'?selectedQuoteCurrency:'USD'}</span><b>{formatWalletAmount(estimatedTradeValue,accountMode==='REAL'?selectedQuoteCurrency:'USD')}</b></div><div><span>{translate('estimatedFee')}</span><b>{cur?.takerFee===undefined?"Not configured":formatWalletAmount(estimatedFee,accountMode==='REAL'?selectedQuoteCurrency:'USD')}</b></div></div>
               {accountDataStatus==='error'&&<button type="button" className="btn mt-3 bg-white/5" onClick={()=>setAccountDataRetry(value=>value+1)}>Retry account data</button>}
               <p className="trade-estimate-note">{accountMode==='REAL'?"Orders use Aurevia's internal S2 trading engine; no external exchange order is placed.":'S2 quotes, order matching, positions, and P/L are for practice and isolated to your Demo account.'}</p>
               <button type="submit" disabled={!accountDataReady||placing||orderOutcomeUnknown||!selected||!cur||!executionQuoteFresh||!Number.isFinite(orderAmountUsd)||(side==="BUY"&&orderAmountUsd<MINIMUM_ORDER_NOTIONAL_USD)||(side==="SELL"&&orderAmountUsd<MINIMUM_ORDER_NOTIONAL_USD&&requestedQuantity<availableSellQuantity)||!requestedQuantity||requestedQuantity>1_000_000_000} className="btn w-full bg-gold text-black disabled:opacity-50">{placing?translate('submittingOrder'):translate('placeOrder',{side})}</button>
@@ -855,8 +857,8 @@ export default function Trade() {
             </form>
             <div className="mt-6">
               <h3 className="font-bold">Open orders</h3>
-              {accountDataStatus==='loading'?<p className="mt-2 muted text-sm" role="status">Loading {accountMode} orders…</p>:
-              accountDataStatus==='error'?<p className="mt-2 muted text-sm" role="alert">{accountMode} order data is unavailable.</p>:
+              {accountDataStatus==='loading'?<p className="mt-2 muted text-sm" role="status">Loading {accountModeDisplay} orders…</p>:
+              accountDataStatus==='error'?<p className="mt-2 muted text-sm" role="alert">{accountModeDisplay} order data is unavailable.</p>:
               visibleOrders.filter((o) => o.status === "OPEN"||o.status==="PARTIALLY_FILLED").length ? (
                 visibleOrders
                   .filter((o) => o.status === "OPEN"||o.status==="PARTIALLY_FILLED")
@@ -881,8 +883,8 @@ export default function Trade() {
         </div>
         <section className="card mt-4 p-5">
           <div className="account-panel-title"><div><h2>{translate('openPositions')}</h2><p className="account-panel-subtitle">{translate('unrealizedPnl')} · {accountMode==='REAL'?'P/L requires a current market quote':'Demo positions'}</p></div><span className="status-pill">{accountDataStatus==='ready'?`${visiblePositions.length} open`:accountDataStatus==='loading'?'Loading…':'Unavailable'}</span></div>
-          {accountDataStatus==='loading'?<p className="mt-3 muted" role="status">Loading {accountMode} positions…</p>:
-          accountDataStatus==='error'?<p className="mt-3 muted" role="alert">{accountMode} position data is unavailable.</p>:
+          {accountDataStatus==='loading'?<p className="mt-3 muted" role="status">Loading {accountModeDisplay} positions…</p>:
+          accountDataStatus==='error'?<p className="mt-3 muted" role="alert">{accountModeDisplay} position data is unavailable.</p>:
           visiblePositions.length ? (
             <div className="mt-3 space-y-2">
               {visiblePositions.map((p) => (
@@ -907,8 +909,8 @@ export default function Trade() {
           )}
         </section>
         <section className="account-panel trade-history-card card mt-4 p-5"><div className="account-panel-title"><div><h2>{translate('orderHistory')}</h2><p className="account-panel-subtitle">{translate('recentSubmittedOrders')}</p></div><button type="button" className="trade-clear-failed" onClick={clearFailedOrders} disabled={!visibleFailedOrders.length} aria-label={`Clear ${visibleFailedOrders.length} failed orders from this view`}><X size={14}/> Clear failed orders{visibleFailedOrders.length>0&&<span>{visibleFailedOrders.length}</span>}</button></div>
-          {accountDataStatus==='loading'?<p className="account-empty" role="status">Loading {accountMode} order history…</p>:
-          accountDataStatus==='error'?<p className="account-empty" role="alert">{accountMode} order history is unavailable.</p>:
+          {accountDataStatus==='loading'?<p className="account-empty" role="status">Loading {accountModeDisplay} order history…</p>:
+          accountDataStatus==='error'?<p className="account-empty" role="alert">{accountModeDisplay} order history is unavailable.</p>:
           visibleOrderHistory.length?<div className="account-table-wrap"><table className="account-table"><thead><tr><th>Instrument</th><th>Side</th><th>Type</th><th>Quantity</th><th>Limit / stop</th><th>Status</th></tr></thead><tbody>{visibleOrderHistory.slice(0,20).map(order=><tr key={order.id}><td>{order.instrument.symbol}</td><td>{order.side}</td><td>{order.type}</td><td>{Number(order.quantity).toLocaleString()}</td><td>{order.type==='LIMIT'?Number(order.price||0).toLocaleString(undefined,{maximumFractionDigits:6}):order.type==='STOP'?Number(order.stopPrice||0).toLocaleString(undefined,{maximumFractionDigits:6}):translate('market')}</td><td><span className={`status-pill trade-order-status is-${order.status.toLowerCase()}`}>{order.status.replaceAll('_',' ')}</span></td></tr>)}</tbody></table></div>:<div className="account-empty">{orders.length? 'Failed orders have been cleared from this view. The order records remain available in your account history.':translate('noOrdersRecorded')}</div>}
         </section>
         </>:<div className="account-empty" role="status">{translate('restoringAccountSession')}</div>}

@@ -327,11 +327,11 @@ async function typeInto(page:import('@playwright/test').Page,field:import('@play
 async function selectAccountMode(page:import('@playwright/test').Page,accountMode:'DEMO'|'REAL',options:{waitForCompletion?:boolean}={}){
 	const mode=page.locator('.user-mode-control');
 	await expect(mode).toBeVisible();
-	const selected=mode.getByRole('button',{name:accountMode==='DEMO'?'S2 · DEMO':'REMOTE',exact:true});
+	const selected=mode.getByRole('button',{name:accountMode==='DEMO'?'Demo':'Real',exact:true});
 	if(await selected.getAttribute('aria-pressed')!=='true')await selected.click();
 	if(options.waitForCompletion!==false){
 		await expect(selected).toHaveAttribute('aria-pressed','true');
-		await expect(mode.getByRole('button',{name:accountMode==='DEMO'?'REMOTE':'S2 · DEMO',exact:true})).toBeEnabled();
+		await expect(mode.getByRole('button',{name:accountMode==='DEMO'?'Real':'Demo',exact:true})).toBeEnabled();
 	}
 }
 
@@ -722,7 +722,7 @@ test('portfolio timeframe controls filter authenticated snapshot history accessi
 	await page.goto('/portfolio');
 	await expect(page.getByRole('heading',{name:'My Portfolio'})).toBeVisible();
 	await expect(page.locator('.portfolio-page > .account-callout[role="status"]')).toHaveText('This is a virtual practice account. Its balance and trading records are separate from REAL account records.');
-	await expect(page.locator('.portfolio-content-grid .account-panel-title .muted')).toHaveText('S2 · DEMO practice prices');
+	await expect(page.locator('.portfolio-content-grid .account-panel-title .muted')).toHaveText('Demo practice prices');
 	const controls=page.getByRole('group',{name:'Performance timeframe'});
 	await controls.getByRole('button',{name:'1W'}).click();
 	await expect(controls.getByRole('button',{name:'1W'})).toHaveAttribute('aria-pressed','true');
@@ -2265,8 +2265,8 @@ test('notifications bell, unread state, mark one/all, and history persist',async
 test('account-mode changes initialize and isolate wallet, trade, history, and support state',async({page})=>{
 	await loginAs(page,fixture('USER_EMAIL'),fixture('USER_PASSWORD'));
 	const mode=page.locator('.user-mode-control');
-	const demoMode=mode.getByRole('button',{name:'S2 · DEMO',exact:true});
-	const realMode=mode.getByRole('button',{name:'REMOTE',exact:true});
+	const demoMode=mode.getByRole('button',{name:'Demo',exact:true});
+	const realMode=mode.getByRole('button',{name:'Real',exact:true});
 	await page.goto('/wallet?action=DEPOSIT');
 	await expect(page.locator('.wallet-page-heading .wallet-eyebrow')).toContainText('DEMO ACCOUNT');
 	await expect(page.locator('.wallet-page-heading .status-pill')).toContainText('DEMO');
@@ -2952,7 +2952,7 @@ test('DEMO trading supports cash-backed buy and owned-unit sell execution',async
 		expect(ledger.transactions.some((entry:{transaction:{reference:string}})=>entry.transaction.reference===`TRADE:BUY:${buyOrder.id}`)).toBe(true);
 		expect(ledger.transactions.some((entry:{transaction:{reference:string}})=>entry.transaction.reference===`TRADE:SELL:${sellOrder.id}`)).toBe(true);
 		const privateActivity=await activityResponse.json();
-		expect(privateActivity.source).toBe('S2 · DEMO practice activity records');
+		expect(privateActivity.source).toBe('Demo practice activity records');
 		expect(privateActivity.activity.filter((event:{instrument:string;accountMode:string})=>event.instrument===symbol&&event.accountMode==='DEMO')).toHaveLength(2);
 		const unrelatedUser=await createIsolatedDemoUser('unrelated-activity');
 		const unrelatedContext=await browser.newContext();
@@ -3095,7 +3095,7 @@ test('administrative balance adjustments require authorization and confirmation 
 		await receiptUserCard.getByRole('button',{name:'Record ledger adjustment'}).click();
 		await expect(receiptUserCard.getByRole('heading',{name:'Direct funding receipt'})).toBeVisible();
 		await expect(receiptUserCard.getByText('OFFICIAL RECEIPT')).toBeVisible();
-		await expect(receiptUserCard.getByText('S2 · DEMO VIRTUAL ACCOUNT RECORD')).toBeVisible();
+		await expect(receiptUserCard.getByText('Demo VIRTUAL ACCOUNT RECORD')).toBeVisible();
 		const receiptDownload=adminPage.waitForEvent('download');
 		await receiptUserCard.getByRole('button',{name:'Download PDF'}).click();
 		expect((await receiptDownload).suggestedFilename()).toContain('credit-completed');
@@ -3903,7 +3903,7 @@ test('Aurevia AI activity is redacted and visible only to administrators',async(
 	await page.goto('/support');
 	await page.getByLabel('Ask Aurevia AI').fill(`prepare demo order: buy 2 ${symbol}`);
 	await page.getByRole('button',{name:'Send question'}).click();
-	const confirmOrder=page.getByRole('button',{name:'Confirm S2 · DEMO order'});
+	const confirmOrder=page.getByRole('button',{name:'Confirm Demo order'});
 	await expect(confirmOrder).toBeVisible();
 	const previewOrders=await page.request.get('/api/orders').then(response=>response.json() as Promise<Array<{id:string}>>);
 	expect(previewOrders.map(order=>order.id)).toEqual(beforeOrders.map(order=>order.id));
