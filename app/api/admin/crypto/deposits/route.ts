@@ -86,8 +86,8 @@ export async function PATCH(request:Request){
 				if(net.lte(0)||fee.lt(0)||!roundUsdAmount(gross.minus(fee)).equals(net))throw new Error('CRYPTO_DEPOSIT_CREDIT_INVALID');
 				const account=await ensureUserLedger(tx,current.userId,AccountMode.REAL,'USD');
 				const previousBalance=await balance(tx,account.id,'USD');
-				const clearing=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_CRYPTO_DEPOSIT:Real:USD','Internal Aurevia crypto deposit clearing','USD',AccountMode.REAL);
-				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_DEPOSIT_FEE:Real:USD','Internal Aurevia deposit fee revenue','USD',AccountMode.REAL);
+				const clearing=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_CRYPTO_DEPOSIT:REAL:USD','Internal Aurevia crypto deposit clearing','USD',AccountMode.REAL);
+				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_DEPOSIT_FEE:REAL:USD','Internal Aurevia deposit fee revenue','USD',AccountMode.REAL);
 				const ledgerReference=`CRYPTO_DEPOSIT:${current.id}:CREDITED`;
 				await postGrossCreditWithFee(tx,{reference:ledgerReference,description:'Administrator-manually-approved internal crypto deposit net of the deposit fee',clearingAccountId:clearing.id,userAccountId:account.id,feeAccountId:feeAccount.id,grossAmount:gross,creditedAmount:net,feeAmount:fee});
 				const ledger=await tx.ledgerTransaction.findUnique({where:{reference:ledgerReference}});

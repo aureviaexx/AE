@@ -15,7 +15,7 @@ export async function GET(request:Request){
 		const admin=await requireAdmin();
 		const currency=new URL(request.url).searchParams.get('currency')||'USD';
 		if(!SUPPORTED_CURRENCIES.includes(currency as (typeof SUPPORTED_CURRENCIES)[number]))return NextResponse.json({error:'Unsupported treasury currency.'},{status:400});
-		const treasury=await ensureSystemAccount(db,`SYSTEM:Real:TREASURY:${currency}`,`Real internal treasury ${currency}`,currency,AccountMode.REAL);
+		const treasury=await ensureSystemAccount(db,`SYSTEM:REAL:TREASURY:${currency}`,`Real internal treasury ${currency}`,currency,AccountMode.REAL);
 		const transactions=await db.ledgerTransaction.findMany({
 			where:{accountMode:AccountMode.REAL,entries:{some:{accountId:treasury.id}}},
 			orderBy:[{createdAt:'desc'},{id:'desc'}],

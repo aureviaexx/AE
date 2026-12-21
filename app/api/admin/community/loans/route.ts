@@ -73,8 +73,8 @@ export async function PATCH(request:Request){
 				const net=roundUsdAmount(gross.minus(fee));
 				if(net.lte(0))throw new Error('INVALID_DISBURSEMENT');
 				const wallet=await ensureUserLedger(tx,current.userId,AccountMode.REAL,'USD');
-				const receivable=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_RECEIVABLE:Real:USD','Community loan principal receivable','USD',AccountMode.REAL);
-				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_PROCESSING_FEE:Real:USD','Community loan processing fee revenue','USD',AccountMode.REAL);
+				const receivable=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_RECEIVABLE:REAL:USD','Community loan principal receivable','USD',AccountMode.REAL);
+				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_PROCESSING_FEE:REAL:USD','Community loan processing fee revenue','USD',AccountMode.REAL);
 				const ledgerReference=`COMMUNITY:LOAN:${current.id}:DISBURSED`;
 				await postGrossCreditWithFee(tx,{reference:ledgerReference,description:'Internal community loan credit net of processing fee',clearingAccountId:receivable.id,userAccountId:wallet.id,feeAccountId:feeAccount.id,grossAmount:gross,creditedAmount:net,feeAmount:fee});
 				const disbursedAt=new Date();
@@ -98,9 +98,9 @@ export async function PATCH(request:Request){
 			const walletBalance=await balance(tx,wallet.id);
 			const reservations=await getRealWalletReservations(tx,current.userId,'USD');
 			if(availableWalletAmount(walletBalance,reservations).lt(paymentAmount))throw new Error('INSUFFICIENT_REPAYMENT_BALANCE');
-			const receivable=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_RECEIVABLE:Real:USD','Community loan principal receivable','USD',AccountMode.REAL);
-			const interest=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_INTEREST:Real:USD','Community loan interest income','USD',AccountMode.REAL);
-			const lateFees=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_LATE_FEES:Real:USD','Community loan late fee income','USD',AccountMode.REAL);
+			const receivable=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_RECEIVABLE:REAL:USD','Community loan principal receivable','USD',AccountMode.REAL);
+			const interest=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_INTEREST:REAL:USD','Community loan interest income','USD',AccountMode.REAL);
+			const lateFees=await ensureSystemAccount(tx,'SYSTEM:COMMUNITY_LOAN_LATE_FEES:REAL:USD','Community loan late fee income','USD',AccountMode.REAL);
 			const ledgerReference=`COMMUNITY:LOAN:${current.id}:PAYMENT:${installment.number}`;
 			await postLoanRepayment(tx,{reference:ledgerReference,description:`Internal wallet repayment for loan installment ${installment.number}`,cashAccountId:wallet.id,receivableAccountId:receivable.id,interestAccountId:interest.id,lateFeeAccountId:lateFees.id,principalAmount:installment.principalAmount,interestAmount:installment.interestAmount,lateFeeAmount:lateFee});
 			const payment=await tx.communityLoanPayment.create({data:{loanId:current.id,installmentId:installment.id,amount:paymentAmount,currency:'USD',externalReference:null,adminNote:input.note,recordedById:admin.id,ledgerReference}});

@@ -34,11 +34,11 @@ export async function convertSimulatedBitcoinTx(tx:Prisma.TransactionClient,args
  const conversion=calculateSimulatedBitcoinConversion(args.direction,tradeAmount,price,new Decimal(instrument.takerFee));
  const cash=await ensureUserLedger(tx,args.userId,AccountMode.DEMO,'USD');
  const bitcoin=await ensureUserLedger(tx,args.userId,AccountMode.DEMO,'BTC');
- const usdClearing=await ensureSystemAccount(tx,'SYSTEM:Demo:BTC_CONVERSION:USD','Demo Bitcoin conversion clearing','USD',AccountMode.DEMO);
- const btcClearing=await ensureSystemAccount(tx,'SYSTEM:Demo:BTC_CONVERSION:BTC','Demo Bitcoin conversion inventory','BTC',AccountMode.DEMO);
- const feeAccount=await ensureSystemAccount(tx,'SYSTEM:Demo:BTC_CONVERSION_FEES:USD','Demo Bitcoin conversion fees','USD',AccountMode.DEMO);
+ const usdClearing=await ensureSystemAccount(tx,'SYSTEM:DEMO:BTC_CONVERSION:USD','Demo Bitcoin conversion clearing','USD',AccountMode.DEMO);
+ const btcClearing=await ensureSystemAccount(tx,'SYSTEM:DEMO:BTC_CONVERSION:BTC','Demo Bitcoin conversion inventory','BTC',AccountMode.DEMO);
+ const feeAccount=await ensureSystemAccount(tx,'SYSTEM:DEMO:BTC_CONVERSION_FEES:USD','Demo Bitcoin conversion fees','USD',AccountMode.DEMO);
  const dust=args.direction==='BUY'?conversion.grossUsd.minus(conversion.bitcoinAmount.mul(price)):new Decimal(0);
- const roundingAccount=dust.gt(0)?await ensureSystemAccount(tx,'SYSTEM:Demo:BTC_CONVERSION_ROUNDING:USD','Demo Bitcoin conversion rounding','USD',AccountMode.DEMO):null;
+ const roundingAccount=dust.gt(0)?await ensureSystemAccount(tx,'SYSTEM:DEMO:BTC_CONVERSION_ROUNDING:USD','Demo Bitcoin conversion rounding','USD',AccountMode.DEMO):null;
  const entries:Prisma.LedgerEntryCreateWithoutTransactionInput[]=[];
  let pnl:Prisma.Decimal|null=null;
  if(args.direction==='BUY'){

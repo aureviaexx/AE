@@ -93,8 +93,8 @@ export async function POST(request:Request){
 						const account=await ensureUserLedger(tx,current.userId,AccountMode.REAL,current.currency);
 						const fee=current.feeAmount??new Prisma.Decimal(0);
 						const netPayout=current.creditedAmount??current.amount.minus(fee);
-						const payoutAccount=await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL:Real:${current.currency}`,`Administrator-approved withdrawal clearing`,current.currency,AccountMode.REAL);
-						const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL_FEE:Real:${current.currency}`,`Real withdrawal commission revenue`,current.currency,AccountMode.REAL):payoutAccount;
+						const payoutAccount=await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL:REAL:${current.currency}`,`Administrator-approved withdrawal clearing`,current.currency,AccountMode.REAL);
+						const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL_FEE:REAL:${current.currency}`,`Real withdrawal commission revenue`,current.currency,AccountMode.REAL):payoutAccount;
 						await postWithdrawalRefund(tx,{reference:`FUNDING:${current.id}:WITHDRAWAL_REFUND`,description:'Controlled refund of failed or cancelled Real withdrawal',userAccountId:account.id,payoutAccountId:payoutAccount.id,feeAccountId:feeAccount.id,grossAmount:current.amount,netPayout,feeAmount:fee});
 					}
 					update={status:FundingStatus.FAILED,adminNote:input.note,settlementReference:debit?`FUNDING:${current.id}:WITHDRAWAL_REFUND`:current.settlementReference};
@@ -114,8 +114,8 @@ export async function POST(request:Request){
 					const fee=current.feeAmount??new Prisma.Decimal(0);
 					const netPayout=current.creditedAmount??current.amount.minus(fee);
 					if(fee.lt(0)||netPayout.lt(0)||!netPayout.plus(fee).equals(current.amount))throw new Error('INVALID_WITHDRAWAL_ALLOCATION');
-					const payoutAccount=await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL:Real:${current.currency}`,`Administrator-confirmed withdrawal clearing`,current.currency,AccountMode.REAL);
-					const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL_FEE:Real:${current.currency}`,`Real withdrawal commission revenue`,current.currency,AccountMode.REAL):payoutAccount;
+					const payoutAccount=await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL:REAL:${current.currency}`,`Administrator-confirmed withdrawal clearing`,current.currency,AccountMode.REAL);
+					const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:MANUAL_WITHDRAWAL_FEE:REAL:${current.currency}`,`Real withdrawal commission revenue`,current.currency,AccountMode.REAL):payoutAccount;
 					await postWithdrawalDebitWithFee(tx,{reference:`FUNDING:${current.id}:INTERNAL_WITHDRAWAL`,description:`Administrator-confirmed Real wallet withdrawal following external payout ${input.externalPaymentReference}`,userAccountId:account.id,payoutAccountId:payoutAccount.id,feeAccountId:feeAccount.id,grossAmount:current.amount,netPayout,feeAmount:fee});
 					update={status:FundingStatus.COMPLETED,processingReference:input.externalPaymentReference,processingConfirmedAt:stamp,completionInitiatedById:admin.id,completionProcessingReference:`INTERNAL_LEDGER:${idempotencyKey}`,settlementReference:`FUNDING:${current.id}:INTERNAL_WITHDRAWAL`,settledAt:stamp,adminNote:input.note||current.adminNote};
 					nextStatus=FundingStatus.COMPLETED;

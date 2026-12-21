@@ -14,7 +14,7 @@ export async function GET(){
 			db.cardApplication.findMany({include:{user:{select:{id:true,email:true,name:true}},catalogItem:{select:{displayName:true,key:true}},issuedCard:true},orderBy:{createdAt:'desc'},take:200}),
 			db.simulatedCard.findMany({include:{user:{select:{email:true,name:true}}},orderBy:{issuedAt:'desc'},take:200}),
 		]);
-		const cardLedgerCodes=cards.map(card=>`CARD:${card.id}:Real:USD`);
+		const cardLedgerCodes=cards.map(card=>`CARD:${card.id}:REAL:USD`);
 		const ledgerAccounts=cardLedgerCodes.length?await db.ledgerAccount.findMany({where:{code:{in:cardLedgerCodes},accountMode:AccountMode.REAL,currency:'USD'},select:{id:true,code:true,startingBalance:true}}):[];
 		const ledgerEntries=ledgerAccounts.length?await db.ledgerEntry.groupBy({by:['accountId','type'],where:{accountId:{in:ledgerAccounts.map(account=>account.id)}},_sum:{amount:true}}):[];
 		const cardBalanceById=new Map(ledgerAccounts.map(account=>{

@@ -199,9 +199,9 @@ export async function executeRealOrderTx(tx:Prisma.TransactionClient,orderId:str
  if(notional.lte(0)||fee.lt(0)||available.lt(required))throw new Error(order.side===OrderSide.BUY?'INSUFFICIENT_REAL_WALLET_COLLATERAL':'INSUFFICIENT_POSITION');
 
  const executionId=randomUUID();
- const quoteClearing=await ensureSystemAccount(tx,`SYSTEM:Real:TRADING_CLEARING:${settlementCurrency}`,`Real simulated trading clearing ${settlementCurrency}`,settlementCurrency,AccountMode.REAL);
- const baseClearing=await ensureSystemAccount(tx,`SYSTEM:Real:TRADING_CLEARING:${baseAsset}`,`Real simulated trading clearing ${baseAsset}`,baseAsset,AccountMode.REAL);
- const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:Real:TRADING_FEES:${settlementCurrency}`,`Real simulated trading fees ${settlementCurrency}`,settlementCurrency,AccountMode.REAL):null;
+ const quoteClearing=await ensureSystemAccount(tx,`SYSTEM:REAL:TRADING_CLEARING:${settlementCurrency}`,`Real simulated trading clearing ${settlementCurrency}`,settlementCurrency,AccountMode.REAL);
+ const baseClearing=await ensureSystemAccount(tx,`SYSTEM:REAL:TRADING_CLEARING:${baseAsset}`,`Real simulated trading clearing ${baseAsset}`,baseAsset,AccountMode.REAL);
+ const feeAccount=fee.gt(0)?await ensureSystemAccount(tx,`SYSTEM:REAL:TRADING_FEES:${settlementCurrency}`,`Real simulated trading fees ${settlementCurrency}`,settlementCurrency,AccountMode.REAL):null;
  let sellPositions:Awaited<ReturnType<typeof tx.position.findMany>>=[];
  let treasuryProfit=new Prisma.Decimal(0);
  let treasuryAccount:Awaited<ReturnType<typeof ensureSystemAccount>>|null=null;
@@ -219,14 +219,14 @@ export async function executeRealOrderTx(tx:Prisma.TransactionClient,orderId:str
   if(!leftToMatch.isZero())throw new Error('INSUFFICIENT_POSITION');
   treasuryProfit=Prisma.Decimal.max(treasuryProfit,new Prisma.Decimal(0));
   if(treasuryProfit.gt(0)){
-   treasuryAccount=await ensureSystemAccount(tx,`SYSTEM:Real:TREASURY:${settlementCurrency}`,`Real internal treasury ${settlementCurrency}`,settlementCurrency,AccountMode.REAL);
+   treasuryAccount=await ensureSystemAccount(tx,`SYSTEM:REAL:TREASURY:${settlementCurrency}`,`Real internal treasury ${settlementCurrency}`,settlementCurrency,AccountMode.REAL);
    await tx.$queryRaw`SELECT "id" FROM "LedgerAccount" WHERE "id" = ${treasuryAccount.id} FOR UPDATE`;
    if((await getTreasuryAvailable(tx,settlementCurrency)).lt(treasuryProfit))throw new Error('INSUFFICIENT_TREASURY_BALANCE');
   }
  }
  const simulatedEarningsAccount=treasuryProfit.gt(0)?await ensureSystemAccount(
   tx,
-  `SYSTEM:Real:SIMULATED_TRADING_EARNINGS:${settlementCurrency}`,
+  `SYSTEM:REAL:SIMULATED_TRADING_EARNINGS:${settlementCurrency}`,
   `Real non-withdrawable simulated trading earnings ${settlementCurrency}`,
   settlementCurrency,
   AccountMode.REAL,

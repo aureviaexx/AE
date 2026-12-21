@@ -18,11 +18,11 @@ export async function postSimulatedInvestmentPayout(tx:Prisma.TransactionClient,
 	const earnings=input.payout.minus(principalReturn);
 	if(earnings.gt(0)){
 		if(input.accountMode===AccountMode.REAL){
-			const treasury=await ensureSystemAccount(tx,`SYSTEM:Real:TREASURY:USD`,'Real internal treasury USD','USD',AccountMode.REAL);
+			const treasury=await ensureSystemAccount(tx,`SYSTEM:REAL:TREASURY:USD`,'Real internal treasury USD','USD',AccountMode.REAL);
 			await tx.$queryRaw`SELECT "id" FROM "LedgerAccount" WHERE "id" = ${treasury.id} FOR UPDATE`;
 			const available=await getTreasuryAvailable(tx,'USD');
 			if(available.lt(earnings))throw new Error('INSUFFICIENT_TREASURY_BALANCE');
-			const simulatedEarnings=await ensureSystemAccount(tx,'SYSTEM:Real:SIMULATED_INVESTMENT_EARNINGS:USD','Real non-withdrawable simulated investment earnings USD','USD',AccountMode.REAL);
+			const simulatedEarnings=await ensureSystemAccount(tx,'SYSTEM:REAL:SIMULATED_INVESTMENT_EARNINGS:USD','Real non-withdrawable simulated investment earnings USD','USD',AccountMode.REAL);
 			await postDoubleEntry(tx,{reference:`INVESTMENT:${input.investmentId}:EARNINGS`,description:`Non-withdrawable simulated Real investment earnings for ${input.opportunityTitle}`,debitAccountId:treasury.id,creditAccountId:simulatedEarnings.id,amount:earnings});
 		}else{
 			const earningsAccount=await ensureSystemAccount(tx,`SYSTEM:SIMULATED_INVESTMENT_EARNINGS:${input.accountMode}:USD`,`${input.accountMode} simulated investment earnings expense`,'USD',input.accountMode);

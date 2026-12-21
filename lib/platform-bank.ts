@@ -78,7 +78,7 @@ async function assertBankCustomerEligible(tx:TransactionClient,userId:string){
 export function treasuryLedgerCode(currency:string){
 	const normalized=currency.toUpperCase();
 	if(!currencies.test(normalized))throw new Error('INVALID_CURRENCY');
-	return `SYSTEM:Real:TREASURY:${normalized}`;
+	return `SYSTEM:REAL:TREASURY:${normalized}`;
 }
 
 async function getTreasuryAccount(tx:TransactionClient,currency:string){
@@ -199,7 +199,7 @@ export async function reviewBankOperation(tx:TransactionClient,operationId:strin
 			const increase=operation.type===BankOperationType.TREASURY_FUNDING||operation.direction===BankOperationDirection.INCREASE;
 			const offset=await ensureSystemAccount(
 				tx,
-				`SYSTEM:Real:TREASURY:${operation.type}:${operation.sourceClassification}:${currency}`,
+				`SYSTEM:REAL:TREASURY:${operation.type}:${operation.sourceClassification}:${currency}`,
 				`Internal treasury ${operation.type.toLowerCase()} offset ${operation.sourceClassification}`,
 				currency,
 				AccountMode.REAL,

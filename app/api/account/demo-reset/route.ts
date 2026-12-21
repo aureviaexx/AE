@@ -41,7 +41,7 @@ export async function POST(request:Request){
 
    const investments=await tx.investmentRequest.findMany({where:{userId:user.id,accountMode:AccountMode.DEMO,status:{in:refundableStatuses}},include:{opportunity:{select:{title:true}}}});
    if(investments.length){
-    const escrow=await ensureSystemAccount(tx,'SYSTEM:INVESTMENT_ESCROW:Demo:USD','Demo investment escrow','USD',AccountMode.DEMO);
+    const escrow=await ensureSystemAccount(tx,'SYSTEM:INVESTMENT_ESCROW:DEMO:USD','Demo investment escrow','USD',AccountMode.DEMO);
     const account=await ensureUserLedger(tx,user.id,AccountMode.DEMO,'USD');
     for(const investment of investments){
      const changed=await tx.investmentRequest.updateMany({where:{id:investment.id,status:investment.status},data:{status:InvestmentStatus.CANCELLED,adminNote:'Cancelled by user Demo portfolio reset.'}});
@@ -62,7 +62,7 @@ export async function POST(request:Request){
    const currentBalance=await balance(tx,account.id);
    const difference=account.startingBalance.minus(currentBalance);
    if(!difference.isZero()){
-    const capital=await ensureSystemAccount(tx,'SYSTEM:Demo:INITIAL_CAPITAL','Demo virtual capital','USD',AccountMode.DEMO);
+    const capital=await ensureSystemAccount(tx,'SYSTEM:DEMO:INITIAL_CAPITAL','Demo virtual capital','USD',AccountMode.DEMO);
     await postDoubleEntry(tx,{reference:`Demo:RESET:${user.id}:${randomUUID()}`,description:'Reset simulated Demo cash to the original virtual allocation',debitAccountId:difference.gt(0)?capital.id:account.id,creditAccountId:difference.gt(0)?account.id:capital.id,amount:difference.abs()});
    }
    const finalBalance=await balance(tx,account.id);

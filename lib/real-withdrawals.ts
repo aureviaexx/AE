@@ -23,19 +23,19 @@ export async function getRealWithdrawableBalance(tx:TransactionClient,userId:str
 					{
 						reference:{startsWith:'Real:SIMULATED_TRADE:SELL:'},
 						entries:{
-							some:{type:EntryType.CREDIT,account:{is:{code:`USER:${userId}:Real:USD`}}},
-							none:{type:EntryType.CREDIT,account:{is:{code:'SYSTEM:Real:SIMULATED_TRADING_EARNINGS:USD'}}},
+							some:{type:EntryType.CREDIT,account:{is:{code:`USER:${userId}:REAL:USD`}}},
+							none:{type:EntryType.CREDIT,account:{is:{code:'SYSTEM:REAL:SIMULATED_TRADING_EARNINGS:USD'}}},
 						},
 					},
 					{
 						reference:{endsWith:':EARNINGS'},
-						entries:{some:{type:EntryType.CREDIT,account:{is:{code:`USER:${userId}:Real:USD`}}}},
+						entries:{some:{type:EntryType.CREDIT,account:{is:{code:`USER:${userId}:REAL:USD`}}}},
 					},
 				],
 			},
 			select:{
 				entries:{
-					where:{type:EntryType.DEBIT,account:{is:{code:'SYSTEM:Real:TREASURY:USD'}}},
+					where:{type:EntryType.DEBIT,account:{is:{code:'SYSTEM:REAL:TREASURY:USD'}}},
 					select:{amount:true},
 				},
 			},

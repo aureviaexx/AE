@@ -39,7 +39,7 @@ export async function POST(request:Request){
 			const account=await ensureUserLedger(tx,user.id,AccountMode.REAL,'USD');
 			const available=await balance(tx,account.id);
 			if(available.lt(amount))throw new Error('INSUFFICIENT_WALLET_BALANCE');
-			const fund=await ensureSystemAccount(tx,`SYSTEM:COMMUNITY_CAMPAIGN:${campaign.id}:Real:USD`,`Community campaign fund: ${campaign.title}`,'USD',AccountMode.REAL);
+			const fund=await ensureSystemAccount(tx,`SYSTEM:COMMUNITY_CAMPAIGN:${campaign.id}:REAL:USD`,`Community campaign fund: ${campaign.title}`,'USD',AccountMode.REAL);
 			const ledgerReference=`COMMUNITY:DONATION:${idempotencyKey}`;
 			await postDoubleEntry(tx,{reference:ledgerReference,description:`Member donation to community campaign: ${campaign.title}`,debitAccountId:account.id,creditAccountId:fund.id,amount});
 			const donation=await tx.communityDonation.create({data:{userId:user.id,campaignId:campaign.id,amount,currency:'USD',accountMode:AccountMode.REAL,ledgerReference,idempotencyKey},include:{campaign:{select:{title:true}}}});

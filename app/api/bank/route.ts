@@ -29,9 +29,9 @@ export async function GET(){
 				tx.ledgerEntry.groupBy({by:['type'],where:{accountId:ledgerAccount.id},_sum:{amount:true}}),
 				Promise.all(cards.map(async card=>{
 					const cardLedger=await tx.ledgerAccount.upsert({
-						where:{code:`CARD:${card.id}:Real:USD`},
+						where:{code:`CARD:${card.id}:REAL:USD`},
 						update:{},
-						create:{userId:user.id,accountMode:AccountMode.REAL,code:`CARD:${card.id}:Real:USD`,name:`Aurevia internal card ${card.referenceNumber}`,currency:'USD'},
+						create:{userId:user.id,accountMode:AccountMode.REAL,code:`CARD:${card.id}:REAL:USD`,name:`Aurevia internal card ${card.referenceNumber}`,currency:'USD'},
 					});
 					return {cardId:card.id,balance:await balance(tx,cardLedger.id,'USD')};
 				})),

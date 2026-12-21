@@ -100,8 +100,8 @@ export async function PATCH(req:Request){
 				const account=await ensureUserLedger(tx,current.userId,AccountMode.REAL,ledgerCurrency);
 				await tx.$queryRaw`SELECT "id" FROM "LedgerAccount" WHERE "id" = ${account.id} FOR UPDATE`;
 				previousBalance=await balance(tx,account.id);
-				const system=await ensureSystemAccount(tx,`SYSTEM:INTERNAL_${current.type}:Real:USD`,`Internal Aurevia ${current.type.toLowerCase()} clearing`,ledgerCurrency,AccountMode.REAL);
-				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_DEPOSIT_FEE:Real:USD','Internal Aurevia deposit fee revenue',ledgerCurrency,AccountMode.REAL);
+				const system=await ensureSystemAccount(tx,`SYSTEM:INTERNAL_${current.type}:REAL:USD`,`Internal Aurevia ${current.type.toLowerCase()} clearing`,ledgerCurrency,AccountMode.REAL);
+				const feeAccount=await ensureSystemAccount(tx,'SYSTEM:INTERNAL_DEPOSIT_FEE:REAL:USD','Internal Aurevia deposit fee revenue',ledgerCurrency,AccountMode.REAL);
 				ledgerTransactionReference=`FUNDING:${current.id}:APPROVED`;
 				await postGrossCreditWithFee(tx,{reference:ledgerTransactionReference,description:'Administrator-approved internal Real deposit net of the 10% deposit fee',clearingAccountId:system.id,userAccountId:account.id,feeAccountId:feeAccount.id,grossAmount:current.amount,creditedAmount:approvedCredit!,feeAmount:approvedFee!});
 				resultingBalance=await balance(tx,account.id);
