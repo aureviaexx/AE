@@ -2,7 +2,6 @@ import {NextResponse} from 'next/server';
 import {getMarketAsset, getMarketAssetForTradingSymbol,isExternalMarketDataSource,MarketDataError,TIMEFRAMES,type MarketHistoryDiagnostics,type TimeframeId} from '@/lib/live-market';
 import {getServerConfiguration} from '@/lib/config/env';
 import {getAdditionalMarketProviderKeys,getMarketHistoryWithFallback} from '@/lib/market-data-service';
-import {getValidatedMarketCatalogue} from '@/lib/market-catalogue';
 
 export const dynamic='force-dynamic';
 export const revalidate=0;
@@ -12,11 +11,8 @@ export async function GET(request:Request,{params}:{params:Promise<{symbol:strin
   const requestedSymbol=decodeURIComponent(symbol);
   const asset=getMarketAsset(requestedSymbol)||getMarketAssetForTradingSymbol(requestedSymbol);
   if(!asset)return NextResponse.json({error:'Unsupported market symbol.'},{status:404});
-  const catalogue=await getValidatedMarketCatalogue();
-  const available=catalogue.assets.find(item=>item.id===asset.id);
-  if(!available)return NextResponse.json({error:'This market symbol is unavailable because no validated provider history is currently available.'},{status:503});
   const requested=new URL(request.url).searchParams.get('timeframe')||'1m';
-  if(!TIMEFRAMES.some(timeframe=>timeframe.id===requested)||!available.supportedTimeframes.includes(requested as TimeframeId))return NextResponse.json({error:'Unsupported timeframe.'},{status:400});
+  if(!TIMEFRAMES.some(timeframe=>timeframe.id===requested))return NextResponse.json({error:'Unsupported timeframe.'},{status:400});
   try{
     const config=getServerConfiguration();
     const history=await getMarketHistoryWithFallback(asset,requested as TimeframeId,getAdditionalMarketProviderKeys(config.marketData));
