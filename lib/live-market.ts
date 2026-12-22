@@ -55,18 +55,41 @@ export const MARKET_ASSETS:LiveMarketAsset[]=[
 	{id:'EURGBP',ticker:'EURGBP=X',name:'Euro / British Pound',type:'FOREX',currency:'GBP'},
 	{id:'BTC',ticker:'BTC-USD',name:'Bitcoin USD',type:'CRYPTO',currency:'USD'},
 	{id:'ETH',ticker:'ETH-USD',name:'Ethereum USD',type:'CRYPTO',currency:'USD'},
+	{id:'SOL',ticker:'SOL-USD',name:'Solana USD',type:'CRYPTO',currency:'USD'},
+	{id:'XRP',ticker:'XRP-USD',name:'XRP USD',type:'CRYPTO',currency:'USD'},
+	{id:'BNB',ticker:'BNB-USD',name:'BNB USD',type:'CRYPTO',currency:'USD'},
+	{id:'DOGE',ticker:'DOGE-USD',name:'Dogecoin USD',type:'CRYPTO',currency:'USD'},
 	{id:'EURUSD',ticker:'EURUSD=X',name:'Euro / US Dollar',type:'FOREX',currency:'USD'},
+	{id:'GBPUSD',ticker:'GBPUSD=X',name:'British Pound / US Dollar',type:'FOREX',currency:'USD'},
+	{id:'USDJPY',ticker:'USDJPY=X',name:'US Dollar / Japanese Yen',type:'FOREX',currency:'JPY'},
+	{id:'USDCHF',ticker:'USDCHF=X',name:'US Dollar / Swiss Franc',type:'FOREX',currency:'CHF'},
+	{id:'AUDUSD',ticker:'AUDUSD=X',name:'Australian Dollar / US Dollar',type:'FOREX',currency:'USD'},
+	{id:'USDCAD',ticker:'USDCAD=X',name:'US Dollar / Canadian Dollar',type:'FOREX',currency:'CAD'},
 	{id:'AAPL',ticker:'AAPL',name:'Apple Inc.',type:'STOCK',currency:'USD'},
 	{id:'MSFT',ticker:'MSFT',name:'Microsoft Corporation',type:'STOCK',currency:'USD'},
 	{id:'NVDA',ticker:'NVDA',name:'NVIDIA Corporation',type:'STOCK',currency:'USD'},
 	{id:'AMZN',ticker:'AMZN',name:'Amazon.com, Inc.',type:'STOCK',currency:'USD'},
 	{id:'GOOGL',ticker:'GOOGL',name:'Alphabet Inc.',type:'STOCK',currency:'USD'},
 	{id:'TSLA',ticker:'TSLA',name:'Tesla, Inc.',type:'STOCK',currency:'USD'},
+	{id:'META',ticker:'META',name:'Meta Platforms, Inc.',type:'STOCK',currency:'USD'},
+	{id:'AMD',ticker:'AMD',name:'Advanced Micro Devices, Inc.',type:'STOCK',currency:'USD'},
+	{id:'NFLX',ticker:'NFLX',name:'Netflix, Inc.',type:'STOCK',currency:'USD'},
+	{id:'INTC',ticker:'INTC',name:'Intel Corporation',type:'STOCK',currency:'USD'},
+	{id:'JPM',ticker:'JPM',name:'JPMorgan Chase & Co.',type:'STOCK',currency:'USD'},
+	{id:'BAC',ticker:'BAC',name:'Bank of America Corporation',type:'STOCK',currency:'USD'},
+	{id:'V',ticker:'V',name:'Visa Inc.',type:'STOCK',currency:'USD'},
+	{id:'WMT',ticker:'WMT',name:'Walmart Inc.',type:'STOCK',currency:'USD'},
+	{id:'DIS',ticker:'DIS',name:'The Walt Disney Company',type:'STOCK',currency:'USD'},
+	{id:'BA',ticker:'BA',name:'The Boeing Company',type:'STOCK',currency:'USD'},
+	{id:'SPY',ticker:'SPY',name:'SPDR S&P 500 ETF Trust',type:'STOCK',currency:'USD'},
+	{id:'QQQ',ticker:'QQQ',name:'Invesco QQQ Trust',type:'STOCK',currency:'USD'},
+	{id:'DIA',ticker:'DIA',name:'SPDR Dow Jones Industrial Average ETF Trust',type:'STOCK',currency:'USD'},
+	{id:'IWM',ticker:'IWM',name:'iShares Russell 2000 ETF',type:'STOCK',currency:'USD'},
 ];
 
-export const DEFAULT_WATCHLIST=['BTC','AAPL','MSFT','NVDA','AMZN','GOOGL','TSLA'];
+export const DEFAULT_WATCHLIST=['BTC','ETH','AAPL','MSFT','NVDA','AMZN','GOOGL','TSLA'];
 export const COMPARISON_SYMBOLS=['BTC','AAPL','MSFT','NVDA'];
-export const AVAILABLE_MARKET_ASSETS=MARKET_ASSETS.filter(asset=>DEFAULT_WATCHLIST.includes(asset.id));
+export const AVAILABLE_MARKET_ASSETS=MARKET_ASSETS;
 
 export const TIMEFRAMES=[
 	{id:'1m',label:'1m',range:'1d',interval:'1m'},
@@ -94,6 +117,7 @@ export const CHART_TIMEFRAMES=[
 	{id:'4h',label:'4H'},
 	{id:'1d',label:'1D'},
 	{id:'1w',label:'1W'},
+	{id:'1mo',label:'1M'},
 ] as const satisfies readonly {id:TimeframeId;label:string}[];
 export const MARKET_UI_REFRESH_INTERVAL_MS=10_000;
 

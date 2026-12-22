@@ -11,9 +11,9 @@ import {isValidE164} from '@/lib/registration-validation';
 import {isTotpEncryptionAvailable} from '@/lib/security';
 
 const profileSelect={
-	id:true,aureviaExchangeId:true,email:true,name:true,phone:true,phoneVerified:true,country:true,avatarKey:true,twoFactorEnabled:true,totpSecretEncrypted:true,role:true,status:true,accountMode:true,approvedTier:true,kycStatus:true,verifiedAt:true,profileDetailsLastEditedAt:true,depositEnabled:true,withdrawalEnabled:true,accountRestricted:true,restrictionReason:true,updatedAt:true,
+	id:true,aureviaExchangeId:true,email:true,name:true,phone:true,phoneVerified:true,country:true,preferredLanguage:true,timeZone:true,avatarKey:true,twoFactorEnabled:true,totpSecretEncrypted:true,role:true,status:true,accountMode:true,approvedTier:true,kycStatus:true,verifiedAt:true,profileDetailsLastEditedAt:true,depositEnabled:true,withdrawalEnabled:true,accountRestricted:true,restrictionReason:true,updatedAt:true,
 	kycDocuments:{where:{kind:'IDENTITY_DOCUMENT',status:'APPROVED'},select:{id:true}},
-	kyc:{select:{address:true,submittedAt:true}},
+	kyc:{select:{address:true,addressLine1:true,addressLine2:true,city:true,stateProvince:true,postalCode:true,dob:true,submittedAt:true}},
 } satisfies Prisma.UserSelect;
 
 type ProfileRecord=Prisma.UserGetPayload<{select:typeof profileSelect}>;
@@ -25,6 +25,8 @@ const schema=z.object({
 	phone:z.string().trim().max(40,'Phone number must be 40 characters or fewer.').refine(value=>!value||isValidE164(value),'Enter a valid phone number with its country code.').optional(),
 	country:z.string().trim().max(80,'Country must be 80 characters or fewer.').optional(),
 	address:z.string().trim().max(500,'Address must be 500 characters or fewer.').optional(),
+	preferredLanguage:z.string().trim().max(40,'Preferred language must be 40 characters or fewer.').optional(),
+	timeZone:z.string().trim().max(80,'Time zone must be 80 characters or fewer.').optional(),
 }).refine(input=>input.name!==undefined||input.firstName!==undefined||input.lastName!==undefined,{message:'Enter your first name and last name.'});
 
 function nameParts(name:string|null){
@@ -38,7 +40,7 @@ function profileResponse(profile:ProfileRecord){
 	const realAccount=profile.accountMode===AccountMode.REAL;
 	const profileRequirements=getTierProfileRequirements(profile);
 	const tier=getAccountTier({accountMode:profile.accountMode as AccountMode,kycStatus:realAccount?profile.kycStatus:'PENDING',verificationDocuments:realAccount?kycDocuments.length:0,verificationSubmitted:realAccount&&!!kyc?.submittedAt,phoneVerified:realAccount&&profile.phoneVerified,profileComplete:profileRequirements.profileComplete,approvedTier:profile.approvedTier});
-	return {...safeProfile,firstName,lastName,address:realAccount?kyc?.address||null:null,hasAvatar:!!avatarKey,profileLocked:isProfileLocked(profile.profileDetailsLastEditedAt),profileEditEligibleAt:nextProfileEditAt(profile.profileDetailsLastEditedAt),twoFactorEnabled:profile.twoFactorEnabled&&!!totpSecretEncrypted,twoFactorAvailable:isTotpEncryptionAvailable(),documents:realAccount?kycDocuments.length:0,verificationProfileSubmitted:realAccount&&(!!kyc?.submittedAt||profile.kycStatus==='APPROVED'),profileRequirements,...(realAccount?{}:{approvedTier:null,kycStatus:'NOT_AVAILABLE',verifiedAt:null,phoneVerified:false}),...tier};
+	return {...safeProfile,firstName,lastName,address:realAccount?kyc?.address||null:null,city:realAccount?kyc?.city||null:null,state:realAccount?kyc?.stateProvince||null:null,dateOfBirth:realAccount&&kyc?.dob?kyc.dob.toISOString():null,preferredLanguage:profile.preferredLanguage||null,hasAvatar:!!avatarKey,profileLocked:isProfileLocked(profile.profileDetailsLastEditedAt),profileEditEligibleAt:nextProfileEditAt(profile.profileDetailsLastEditedAt),twoFactorEnabled:profile.twoFactorEnabled&&!!totpSecretEncrypted,twoFactorAvailable:isTotpEncryptionAvailable(),documents:realAccount?kycDocuments.length:0,verificationProfileSubmitted:realAccount&&(!!kyc?.submittedAt||profile.kycStatus==='APPROVED'),profileRequirements,...(realAccount?{}:{approvedTier:null,kycStatus:'NOT_AVAILABLE',verifiedAt:null,phoneVerified:false}),...tier};
 }
 
 function safeErrorDetails(error:unknown){
@@ -71,7 +73,7 @@ export async function PATCH(request:Request){
 		if(!parsed.success)return NextResponse.json({error:parsed.error.issues[0]?.message||'Check the profile fields and try again.'},{status:400});
 		const input=parsed.data;
 		const updated=await db.$transaction(async tx=>{
-			const current=await tx.user.findUnique({where:{id:user.id},select:{name:true,phone:true,country:true,profileDetailsLastEditedAt:true,kyc:{select:{address:true}}}});
+			const current=await tx.user.findUnique({where:{id:user.id},select:{name:true,phone:true,country:true,preferredLanguage:true,timeZone:true,profileDetailsLastEditedAt:true,kyc:{select:{address:true}}}});
 			if(!current)return null;
 			const existingName=nameParts(current.name);
 			const name=input.name!==undefined?input.name.replace(/\s+/g,' ').trim():[input.firstName??existingName.firstName,input.lastName??existingName.lastName].filter(Boolean).join(' ');
@@ -79,18 +81,23 @@ export async function PATCH(request:Request){
 			const phone=input.phone===undefined?current.phone:input.phone||null;
 			const country=input.country===undefined?current.country:input.country||null;
 			const address=input.address===undefined?current.kyc?.address??null:input.address||null;
+			const preferredLanguage=input.preferredLanguage===undefined?current.preferredLanguage:input.preferredLanguage||null;
+			const timeZone=input.timeZone===undefined?current.timeZone:input.timeZone||null;
 			if(phone!==current.phone)return {validationError:'PHONE_VERIFICATION_REQUIRED'} as const;
 			const personalDataChanged=name!==current.name||phone!==current.phone||country!==current.country||address!==(current.kyc?.address??null);
+			const preferenceChanged=preferredLanguage!==current.preferredLanguage||timeZone!==current.timeZone;
 			const now=new Date();
 			if(isProfileLocked(current.profileDetailsLastEditedAt,now)&&personalDataChanged){
 				return {validationError:'PROFILE_LOCKED',profileEditEligibleAt:profileEditDeadline(current.profileDetailsLastEditedAt)} as const;
 			}
-			if(personalDataChanged){
+			if(personalDataChanged||preferenceChanged){
 				const updatedUser=await tx.user.updateMany({
 					where:{id:user.id,name:current.name,country:current.country,profileDetailsLastEditedAt:current.profileDetailsLastEditedAt},
 					data:{
 						name,
 						country,
+						...(input.preferredLanguage!==undefined?{preferredLanguage:input.preferredLanguage||null}:{}),
+						...(input.timeZone!==undefined?{timeZone:input.timeZone||null}:{}),
 						...(getTierProfileRequirements({name,country,phone}).profileComplete?{profileDetailsLastEditedAt:now}:{}),
 					},
 				});
@@ -100,6 +107,8 @@ export async function PATCH(request:Request){
 					...(name!==current.name?['name']:[]),
 					...(country!==current.country?['country']:[]),
 					...(address!==(current.kyc?.address??null)?['address']:[]),
+					...(preferredLanguage!==current.preferredLanguage?['preferredLanguage']:[]),
+					...(timeZone!==current.timeZone?['timeZone']:[]),
 				];
 				await tx.auditLog.create({data:{
 					actorId:user.id,

@@ -11,6 +11,14 @@ vi.mock('@/lib/market-data-service',()=>({
 	getAdditionalMarketProviderKeys:mocks.getProviders,
 	getMarketHistoryWithFallback:mocks.getHistory,
 }));
+vi.mock('@/lib/market-catalogue',()=>({
+	getValidatedMarketCatalogue:vi.fn(async()=>({
+		assets:[
+			{id:'AAPL',ticker:'AAPL',name:'Apple',type:'STOCK',currency:'USD',supportedTimeframes:['1d'],provider:'Twelve Data'},
+			{id:'BTC',ticker:'BTC-USD',name:'Bitcoin USD',type:'CRYPTO',currency:'USD',supportedTimeframes:['1d'],provider:'Twelve Data'},
+		],
+	})),
+}));
 
 import {GET} from '@/app/api/live-markets/[symbol]/route';
 import {MarketDataError} from '@/lib/live-market';

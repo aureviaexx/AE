@@ -10,7 +10,7 @@ import {Activity,ArrowLeftRight,Building2,ChartNoAxesCombined,Check,ChevronDown,
 import Nav from '@/components/Nav';
 import AureviaIcon from '@/components/AureviaIcon';
 import LivePriceChart from '@/components/LivePriceChart';
-import {AVAILABLE_MARKET_ASSETS,COMPARISON_SYMBOLS,DEFAULT_WATCHLIST,MARKET_ASSETS,MARKET_UI_REFRESH_INTERVAL_MS,getMarketAsset,getMarketAssetForTradingSymbol,isExternalMarketDataSource,type MarketCandle,type MarketQuote,type TimeframeId} from '@/lib/live-market';
+import {COMPARISON_SYMBOLS,DEFAULT_WATCHLIST,MARKET_ASSETS,MARKET_UI_REFRESH_INTERVAL_MS,getMarketAsset,getMarketAssetForTradingSymbol,isExternalMarketDataSource,type LiveMarketAsset,type MarketCandle,type MarketQuote,type TimeframeId} from '@/lib/live-market';
 import {marketHistoryCacheKey,readMarketHistoryCache,writeMarketHistoryCache} from '@/lib/market-history-cache';
 import type {MarketHistoryResponse} from '@/lib/market-history-cache';
 import {applyMarketWatchlistSnapshot,getLegacyMarketWatchlistSnapshot,getMarketWatchlistSnapshot,mergeMarketWatchlistSnapshots,normalizeMarketWatchlistSnapshot,setMarketWatchlistUserScope,useMarketWatchlists} from '@/lib/market-watchlists';
@@ -72,6 +72,9 @@ function LiveMarketDashboardContent(){
   const [marketDataExplanation,setMarketDataExplanation]=useState<MarketDataExplanation|null>(null);
   const [marketDataExplanationError,setMarketDataExplanationError]=useState('');
   const [marketDataExplanationBusy,setMarketDataExplanationBusy]=useState<'quote'|'history'|null>(null);
+  const [catalogueAssets,setCatalogueAssets]=useState<LiveMarketAsset[]>([]);
+  const [catalogueLoading,setCatalogueLoading]=useState(true);
+  const [catalogueError,setCatalogueError]=useState('');
   const activeList=watchlists.find(list=>list.id===activeWatchlistId)||watchlists[0];
   const requestedAsset=getMarketAssetForTradingSymbol(requestedSymbol);
   const initialSymbol=requestedAsset&&requestedSymbol!==appliedRequestedSymbol?requestedAsset.id:selectedSymbol;
@@ -121,7 +124,7 @@ function LiveMarketDashboardContent(){
   const activeQuote=(selectedBatchQuote&&isQuote(selectedBatchQuote)?selectedBatchQuote:undefined)||historyQuery.data?.quote;
   const activeQuoteIsExternal=!!activeQuote&&isExternalMarketDataSource(activeQuote.source);
   const activeQuoteStatus=!activeQuote?'Unavailable':activeQuote.isStale?'Stale':activeQuoteIsExternal?'Current':'Indicative';
-  const currentSupportedQuoteCount=AVAILABLE_MARKET_ASSETS.filter(asset=>{
+  const currentSupportedQuoteCount=catalogueAssets.filter(asset=>{
     const quote=batchQuotes.get(asset.id);
     return isQuote(quote)&&!quote.isStale&&isExternalMarketDataSource(quote.source);
   }).length;
@@ -129,6 +132,24 @@ function LiveMarketDashboardContent(){
   const gainers=[...liveQuotes].filter(item=>item.changeKnown!==false&&item.changePercent>0).sort((a,b)=>b.changePercent-a.changePercent).slice(0,3);
   const losers=[...liveQuotes].filter(item=>item.changeKnown!==false&&item.changePercent<0).sort((a,b)=>a.changePercent-b.changePercent).slice(0,3);
 
+  useEffect(()=>{
+    let active=true;
+    setCatalogueLoading(true);
+    setCatalogueError('');
+    fetchWithTimeout('/api/market/catalogue',{cache:'no-store'},15_000)
+      .then(async response=>{
+        const result=await response.json() as {assets?:LiveMarketAsset[];error?:string};
+        if(!response.ok)throw new Error(result.error||'Market catalogue unavailable.');
+        if(active)setCatalogueAssets(result.assets||[]);
+      })
+      .catch(exception=>{if(active)setCatalogueError(exception instanceof Error?exception.message:'Market catalogue unavailable.')})
+      .finally(()=>{if(active)setCatalogueLoading(false)});
+    return()=>{active=false};
+  },[]);
+  useEffect(()=>{
+    if(catalogueLoading||!catalogueAssets.length)return;
+    if(!catalogueAssets.some(asset=>asset.id===selectedSymbol))selectSymbol(catalogueAssets[0].id);
+  },[catalogueAssets,catalogueLoading,selectedSymbol,selectSymbol]);
   useEffect(()=>{if(!getMarketAsset(selectedSymbol))selectSymbol('BTC')},[selectedSymbol,selectSymbol]);
   useEffect(()=>{
     const asset=getMarketAssetForTradingSymbol(requestedSymbol);
@@ -317,7 +338,7 @@ function LiveMarketDashboardContent(){
     }
   }
 
-  const supportedAssets=AVAILABLE_MARKET_ASSETS;
+  const supportedAssets=catalogueAssets;
   const filteredAssets=supportedAssets.filter(asset=>!activeList.symbols.includes(asset.id)&&`${asset.id} ${asset.name} ${asset.ticker}`.toLowerCase().includes(symbolSearch.toLowerCase())).slice(0,7);
   const performance=returnMetrics(annualQuery.data?.candles||historyQuery.data?.candles||[],activeQuote||undefined);
   const todayRange=activeQuote?.dayLow!==null&&activeQuote?.dayLow!==undefined&&activeQuote?.dayHigh!==null&&activeQuote?.dayHigh!==undefined?activeQuote.dayHigh-activeQuote.dayLow:null;
@@ -390,7 +411,7 @@ function LiveMarketDashboardContent(){
 
       <section className="live-main-column">
         <section className="user-market-assets live-market-pulse" aria-label="Supported market quotes">
-          <header className="user-market-assets-heading"><div><span className="user-dashboard-eyebrow">SUPPORTED INSTRUMENTS</span><h2>Market pulse</h2></div><small>{batchQuery.isLoading?'Loading market prices':`${currentSupportedQuoteCount}/${supportedAssets.length} current external quotes`}</small></header>
+          <header className="user-market-assets-heading"><div><span className="user-dashboard-eyebrow">SUPPORTED INSTRUMENTS</span><h2>Market pulse</h2></div><small>{catalogueLoading?'Loading validated instruments':catalogueError||`${supportedAssets.length} validated instruments · ${currentSupportedQuoteCount} current external quotes`}</small></header>
           <div className="user-market-categories" role="group" aria-label="Filter market instruments">{MARKET_CATEGORIES.map(category=><button key={category} type="button" aria-pressed={marketCategory===category} className={marketCategory===category?'is-selected':''} onClick={()=>setMarketCategory(category)}>{category}</button>)}</div>
           {marketPulseAssets.length?<div className="user-market-asset-grid">{marketPulseAssets.map(asset=>{
             const quote=batchQuotes.get(asset.id);

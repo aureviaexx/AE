@@ -3,6 +3,7 @@
 import {FormEvent,useEffect,useRef,useState} from 'react';
 import {signOut,useSession} from 'next-auth/react';
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {Activity,Bell,ChevronRight,CreditCard,Download,FileText,HeartHandshake,KeyRound,MessageCircle,Search,Settings2,ShieldCheck,Store,Trash2,UserRound,WalletCards} from 'lucide-react';
 import Nav from '@/components/Nav';
 import BrowserPushSettings from '@/components/BrowserPushSettings';
@@ -23,11 +24,13 @@ import FileEncryptionEnrollment from '@/components/FileEncryptionEnrollment';
 import {SUPPORT_CHAT_SHOW_EVENT} from '@/lib/support-chat-preferences';
 import {uploadProfilePhoto} from '@/lib/profile-photo-upload';
 
-type Profile={id:string;aureviaExchangeId:string|null;email:string;name:string|null;firstName:string;lastName:string;label:string;phone:string|null;phoneVerified:boolean;country:string|null;address:string|null;hasAvatar:boolean;twoFactorEnabled:boolean;twoFactorAvailable:boolean;role:'USER'|'ADMIN';status:string;kycStatus:string;profileDetailsLastEditedAt:string|null;profileLocked:boolean;profileEditEligibleAt:string|null;profileRequirements:{nameComplete:boolean;countryComplete:boolean;phoneComplete:boolean;profileComplete:boolean}};
+type Profile={id:string;aureviaExchangeId:string|null;email:string;name:string|null;firstName:string;lastName:string;label:string;phone:string|null;phoneVerified:boolean;country:string|null;address:string|null;city:string|null;state:string|null;dateOfBirth:string|null;preferredLanguage:string|null;timeZone:string|null;hasAvatar:boolean;twoFactorEnabled:boolean;twoFactorAvailable:boolean;role:'USER'|'ADMIN';status:string;kycStatus:string;profileDetailsLastEditedAt:string|null;profileLocked:boolean;profileEditEligibleAt:string|null;profileRequirements:{nameComplete:boolean;countryComplete:boolean;phoneComplete:boolean;profileComplete:boolean}};
 
 export default function Settings(){
+	const pathname=usePathname();
+	const routeSection=pathname==='/'?'profile':pathname.startsWith('/profile')?'profile':pathname.startsWith('/preferences')?'preferences':pathname.startsWith('/security')?'security':'profile';
 	const [profile,setProfile]=useState<Profile|null>(null);
-	const [section,setSection]=useState<'profile'|'security'|'preferences'>('profile');
+	const [section,setSection]=useState<'profile'|'security'|'preferences'>(routeSection);
 	const [mobileHome,setMobileHome]=useState(true);
 	const [settingsSearch,setSettingsSearch]=useState('');
 	const [message,setMessage]=useState('');
@@ -115,7 +118,7 @@ export default function Settings(){
 		if(!profile||saving)return;
 		setSaving(true);setMessage('');setError('');
 		try{
-			const response=await fetch('/api/profile',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({firstName:profile.firstName,lastName:profile.lastName,country:profile.country||'',address:profile.address||''})});
+			const response=await fetch('/api/profile',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({firstName:profile.firstName,lastName:profile.lastName,country:profile.country||'',address:profile.address||'',preferredLanguage:profile.preferredLanguage||'',timeZone:profile.timeZone||''})});
 			const result=await response.json();
 			if(!response.ok)throw new Error(result.error||'Unable to save profile.');
 			setProfile(result);window.dispatchEvent(new Event('aurevia:tier-updated'));setMessage('Profile saved successfully.');
@@ -133,6 +136,21 @@ export default function Settings(){
 			setProfile(current=>current?{...current,hasAvatar:true}:current);
 			setMessage('Profile photo updated.');
 		}catch(exception){setError(exception instanceof Error?exception.message:'Profile photo upload failed.')}
+		finally{setAvatarSaving(false)}
+	}
+
+	async function removeAvatar(){
+		if(avatarSaving||!profile?.hasAvatar)return;
+		setAvatarSaving(true);setError('');setMessage('');
+		try{
+			const response=await fetch('/api/profile/avatar',{method:'DELETE'});
+			const result=await response.json();
+			if(!response.ok)throw new Error(result.error||'Profile photo removal failed.');
+			notifyProfileAvatarUpdated(session?.user?.id||profile.id);
+			setProfile(current=>current?{...current,hasAvatar:false}:current);
+			selectAvatarFile(null);
+			setMessage('Profile photo removed.');
+		}catch(exception){setError(exception instanceof Error?exception.message:'Profile photo removal failed.')}
 		finally{setAvatarSaving(false)}
 	}
 
@@ -170,13 +188,18 @@ export default function Settings(){
 					{profile&&<form onSubmit={save} className="account-form-grid">
 						{profile.profileLocked&&<div className="account-callout md:col-span-2" role="status"><ShieldCheck size={16}/><span>{profile.kycStatus==='APPROVED'?`Verified profile details are locked as of ${profile.profileDetailsLastEditedAt?new Date(profile.profileDetailsLastEditedAt).toLocaleDateString():''}. Contact support to request a correction.`:'Profile details are temporarily locked.'} You can edit them again on {profile.profileEditEligibleAt?new Date(profile.profileEditEligibleAt).toLocaleDateString():''}. You can still change your profile photo anytime.</span></div>}
 						{profile.aureviaExchangeId&&<AureviaExchangeId id={profile.aureviaExchangeId} className="md:col-span-2"/>}
-						<div className="account-label md:col-span-2"><span>{translate('profilePhoto')}</span><div className="account-profile-identity mt-2"><ProfileAvatar className="profile-avatar" size={72} alt={translate('profilePhotoAlt')} previewUrl={avatarPreviewUrl}/><span><b>{profile.name||'Your profile'}</b><AccountTierBadge tier={accountTier||profile.label}/></span><input type="file" accept="image/png,image/jpeg,image/webp" aria-label={translate('chooseProfilePhoto')} onChange={event=>selectAvatarFile(event.target.files?.[0]||null)}/><button className="btn min-h-11 bg-white/5" type="button" disabled={!avatarFile||avatarSaving} onClick={()=>void uploadAvatar()}>{avatarSaving?translate('uploading'):translate('uploadPhoto')}</button></div>{avatarPreviewUrl&&<small className="mt-1 block muted" role="status">Preview selected photo. Upload it to save it to your profile.</small>}<small className="mt-1 block muted">{translate('privateImage')}</small><Link className="profile-tier-link" href="/tier">View tier requirements</Link></div>
+						<div className="account-label md:col-span-2"><span>{translate('profilePhoto')}</span><div className="account-profile-identity mt-2"><ProfileAvatar className="profile-avatar" size={72} alt={translate('profilePhotoAlt')} previewUrl={avatarPreviewUrl}/><span><b>{profile.name||'Your profile'}</b><AccountTierBadge tier={accountTier||profile.label}/></span><input type="file" accept="image/png,image/jpeg,image/webp" aria-label={translate('chooseProfilePhoto')} onChange={event=>selectAvatarFile(event.target.files?.[0]||null)}/><div className="flex flex-wrap gap-2"><button className="btn min-h-11 bg-white/5" type="button" disabled={!avatarFile||avatarSaving} onClick={()=>void uploadAvatar()}>{avatarSaving?translate('uploading'):translate('uploadPhoto')}</button>{profile.hasAvatar&&<button className="btn min-h-11 bg-white/5" type="button" disabled={avatarSaving} onClick={()=>void removeAvatar()}>Remove photo</button>}</div></div>{avatarPreviewUrl&&<small className="mt-1 block muted" role="status">Preview selected photo. Upload it to save it to your profile.</small>}<small className="mt-1 block muted">{translate('privateImage')}</small><Link className="profile-tier-link" href="/tier">View tier requirements</Link></div>
 						<label className="account-label md:col-span-2">{translate('emailAddress')}<input className="input" type="email" autoComplete="email" value={profile.email} disabled/></label>
 						<label className="account-label">{translate('firstName')}<input id="profile-first-name" className="input" autoComplete="given-name" required maxLength={60} value={profile.firstName} disabled={profile.profileLocked} onChange={event=>setProfile({...profile,firstName:event.target.value})}/></label>
 						<label className="account-label">{translate('lastName')}<input className="input" autoComplete="family-name" maxLength={60} value={profile.lastName} disabled={profile.profileLocked} onChange={event=>setProfile({...profile,lastName:event.target.value})}/></label>
 						<label className="account-label">{translate('phone')}<input className="input" type="tel" autoComplete="tel" value={profile.phone||''} readOnly aria-describedby="settings-phone-verification-help"/></label>
 						<p id="settings-phone-verification-help" className="text-xs muted">Verify phone number changes below.</p>
 						<label className="account-label">{translate('country')}<input id="profile-country" className="input" autoComplete="country-name" required minLength={2} maxLength={80} value={profile.country||''} disabled={profile.profileLocked} onChange={event=>setProfile({...profile,country:event.target.value})}/></label>
+						<label className="account-label">Preferred language<input className="input" maxLength={40} value={profile.preferredLanguage||''} onChange={event=>setProfile({...profile,preferredLanguage:event.target.value})}/></label>
+						<label className="account-label">Time zone<input className="input" autoComplete="off" maxLength={80} value={profile.timeZone||''} onChange={event=>setProfile({...profile,timeZone:event.target.value})}/></label>
+						<label className="account-label">City<input className="input" value={profile.city||''} readOnly/></label>
+						<label className="account-label">State / region<input className="input" value={profile.state||''} readOnly/></label>
+						<label className="account-label">Date of birth<input className="input" value={profile.dateOfBirth?new Date(profile.dateOfBirth).toLocaleDateString():''} readOnly/></label>
 						<label className="account-label md:col-span-2">{translate('addressOptional')}<input className="input" autoComplete="street-address" maxLength={500} value={profile.address||''} disabled={profile.profileLocked} onChange={event=>setProfile({...profile,address:event.target.value})}/></label>
 						<div className="md:col-span-2"><button type="submit" className="btn bg-gold text-black" disabled={profile.profileLocked||saving||loading} aria-busy={saving}>{saving?translate('saving'):translate('saveProfile')}</button>{message&&<p className="mt-3 text-sm text-profit" role="status">{message}</p>}</div>
 					</form>}

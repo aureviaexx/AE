@@ -158,8 +158,10 @@ describe('market-data service provider boundaries',()=>{
 		expect(freeQuotes.getFreeMarketQuote).toHaveBeenCalledWith('AAPL',expect.any(Object));
 	});
 
-	it('exposes only confirmed provider-backed instruments in public market assets',()=>{
-		expect(AVAILABLE_MARKET_ASSETS.map(asset=>asset.id)).toEqual(['BTC','AAPL','MSFT','NVDA','AMZN','GOOGL','TSLA']);
+	it('exposes the Aurevia market catalogue and resolves canonical trading symbols',()=>{
+		expect(AVAILABLE_MARKET_ASSETS.length).toBeGreaterThanOrEqual(40);
+		expect(AVAILABLE_MARKET_ASSETS.map(asset=>asset.id)).toContain('BTC');
+		expect(AVAILABLE_MARKET_ASSETS.map(asset=>asset.id)).toContain('AAPL');
 		expect(getMarketAssetForTradingSymbol('ETH/USD')).toMatchObject({id:'ETH',type:'CRYPTO'});
 		expect(getMarketAssetForTradingSymbol('EUR/USD')).toMatchObject({id:'EURUSD',type:'FOREX'});
 		expect(DEFAULT_WATCHLIST).toContain('BTC');

@@ -1,7 +1,8 @@
 import {NextResponse} from 'next/server';
-import {AVAILABLE_MARKET_ASSETS,getMarketAsset,getMarketAssetForTradingSymbol,MarketDataError,isExternalMarketDataSource} from '@/lib/live-market';
+import {getMarketAsset,getMarketAssetForTradingSymbol,MarketDataError,isExternalMarketDataSource} from '@/lib/live-market';
 import {getServerConfiguration} from '@/lib/config/env';
 import {getAdditionalMarketProviderKeys,getMarketQuoteWithFallback} from '@/lib/market-data-service';
+import {getValidatedMarketCatalogue} from '@/lib/market-catalogue';
 
 export const dynamic='force-dynamic';
 export const revalidate=0;
@@ -9,10 +10,11 @@ export const revalidate=0;
 export async function GET(request:Request){
   const parameters=new URL(request.url).searchParams;
   const requested=(parameters.get('symbols')||'DJI,SPX,NASDAQ,SP100,NDX,DAX,IBEX,NIKKEI,BTC,EURGBP').split(',').map(value=>value.trim().toUpperCase()).filter(Boolean).slice(0,20);
+  const catalogue=await getValidatedMarketCatalogue();
   const assets=[...new Map(requested
     .map(symbol=>getMarketAsset(symbol)||getMarketAssetForTradingSymbol(symbol))
     .filter((asset):asset is NonNullable<typeof asset>=>!!asset)
-    .filter(asset=>AVAILABLE_MARKET_ASSETS.some(available=>available.id===asset.id))
+    .filter(asset=>catalogue.assets.some(available=>available.id===asset.id))
     .map(asset=>[asset.id,asset])).values()];
   if(!assets.length)return NextResponse.json({quotes:[],source:'Unavailable',marketDataStatus:'UNAVAILABLE'},{headers:{'Cache-Control':'public, s-maxage=5, stale-while-revalidate=10'}});
   const config=getServerConfiguration();

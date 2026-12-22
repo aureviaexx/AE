@@ -446,6 +446,7 @@ model User {
   lastName                         String?
   nationality                      String?
   preferredLanguage                String?
+  timeZone                         String?
   phone                            String?
   alternativePhone                 String?
   preferredContactMethod           String?

@@ -200,3 +200,43 @@ export async function POST(request:Request){
 		return NextResponse.json({error:'Profile photo upload is temporarily unavailable.'},{status:503,headers:noStore});
 	}
 }
+
+export async function DELETE(){
+	try{
+		const user=await requireAvatarOwner();
+		const previous=await db.user.findUnique({
+			where:{id:user.id},
+			select:{avatarKey:true,avatarEncryptionVersion:true},
+		});
+		if(!previous?.avatarKey)return NextResponse.json({ok:true,removed:false},{headers:noStore});
+		const avatarKey=previous.avatarKey;
+		await db.$transaction(async tx=>{
+			const saved=await tx.user.updateMany({
+				where:{id:user.id,avatarKey,avatarEncryptionVersion:previous.avatarEncryptionVersion},
+				data:{avatarKey:null,avatarEncryptionVersion:null},
+			});
+			if(saved.count!==1)throw new Error('AVATAR_CHANGED');
+			await tx.privateFileKeyEnvelope.deleteMany({where:{area:'avatar',storageKey:avatarKey}});
+			await tx.auditLog.create({
+				data:{
+					actorId:user.id,action:'PROFILE_AVATAR_REMOVED',entity:'USER',entityId:user.id,
+					metadata:{storage:'private-server-managed'},
+				},
+			});
+			if(user.role==='USER')await createNotification(tx,{
+				userId:user.id,type:NotificationType.SECURITY,title:'Profile photo removed',
+				message:'Your profile photo was removed.',dedupeKey:`security:${user.id}:avatar-removed:${Date.now()}`,actionUrl:'/settings',
+			});
+		});
+		try{await deletePrivateObject('avatar',user.id,avatarKey)}
+		catch(error){console.error('[profile-avatar] Removed-photo cleanup failed.',{errorName:error instanceof Error?error.name:'UnknownError'})}
+		return NextResponse.json({ok:true,removed:true},{headers:noStore});
+	}catch(error){
+		const auth=authError(error);
+		if(auth)return auth;
+		if(error instanceof Error&&error.message==='AVATAR_CHANGED')return NextResponse.json({error:'The profile photo changed. Please retry.'},{status:409,headers:noStore});
+		if(error instanceof PrivateStorageError)return NextResponse.json({error:error.message},{status:error.status,headers:noStore});
+		console.error('[profile-avatar] Photo removal failed.',{errorName:error instanceof Error?error.name:'UnknownError'});
+		return NextResponse.json({error:'Profile photo removal is temporarily unavailable.'},{status:503,headers:noStore});
+	}
+}

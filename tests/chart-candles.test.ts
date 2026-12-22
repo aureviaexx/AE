@@ -6,7 +6,7 @@ const initial:ChartCandle[]=[{time:120,open:10,high:11,low:9,close:10.5,volume:1
 
 describe('chart candle updates',()=>{
 	it('exposes the standard chart intervals in one consistent order',()=>{
-		expect(CHART_TIMEFRAMES.map(item=>item.label)).toEqual(['1m','5m','15m','30m','1H','4H','1D','1W']);
+		expect(CHART_TIMEFRAMES.map(item=>item.label)).toEqual(['1m','5m','15m','30m','1H','4H','1D','1W','1M']);
 	});
 
 	it('converts provider intervals to candle durations',()=>{
