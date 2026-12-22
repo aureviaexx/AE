@@ -16,6 +16,10 @@ const profileSelect={
 	kyc:{select:{address:true,addressLine1:true,addressLine2:true,city:true,stateProvince:true,postalCode:true,dob:true,submittedAt:true}},
 } satisfies Prisma.UserSelect;
 
+const coreProfileSelect={
+	id:true,aureviaExchangeId:true,email:true,name:true,phone:true,phoneVerified:true,country:true,avatarKey:true,twoFactorEnabled:true,totpSecretEncrypted:true,role:true,status:true,accountMode:true,approvedTier:true,kycStatus:true,verifiedAt:true,profileDetailsLastEditedAt:true,depositEnabled:true,withdrawalEnabled:true,accountRestricted:true,restrictionReason:true,updatedAt:true,
+} satisfies Prisma.UserSelect;
+
 type ProfileRecord=Prisma.UserGetPayload<{select:typeof profileSelect}>;
 
 const schema=z.object({
@@ -71,7 +75,20 @@ function safeErrorDetails(error:unknown){
 export async function GET(){
 	try{
 		const user=await requireUser();
-		const profile=await db.user.findUnique({where:{id:user.id},select:profileSelect});
+		let profile:ProfileRecord|null=null;
+		try{
+			profile=await db.user.findUnique({where:{id:user.id},select:profileSelect});
+		}catch{
+			const core=await db.user.findUnique({where:{id:user.id},select:coreProfileSelect});
+			if(core){
+				profile={
+					...core,
+					preferredLanguage:null,
+					kycDocuments:[],
+					kyc:null,
+				} as unknown as ProfileRecord;
+			}
+		}
 		if(!profile)return NextResponse.json({error:'Profile not found.'},{status:404});
 		if(profile.status!=='ACTIVE')return NextResponse.json({error:'This account is unavailable.'},{status:403});
 		const canWithdraw=profile.accountMode===AccountMode.REAL;
@@ -151,9 +168,19 @@ export async function PATCH(request:Request){
 					UPDATE "User" SET "timeZone"=${input.timeZone||null} WHERE "id"=${user.id}
 				`;
 			}
-			const fresh=await tx.user.findUnique({where:{id:user.id},select:profileSelect});
-			if(!fresh)return null;
-			return fresh;
+			try{
+				const fresh=await tx.user.findUnique({where:{id:user.id},select:profileSelect});
+				if(fresh)return fresh;
+			}catch{
+				const core=await tx.user.findUnique({where:{id:user.id},select:coreProfileSelect});
+				if(core)return {
+					...core,
+					preferredLanguage:null,
+					kycDocuments:[],
+					kyc:null,
+				} as unknown as ProfileRecord;
+			}
+			return null;
 		});
 		if(!updated)return NextResponse.json({error:'Profile not found.'},{status:404});
 		if('validationError' in updated&&updated.validationError==='PROFILE_LOCKED')return NextResponse.json({error:`Profile details are locked. You can edit them again on ${updated.profileEditEligibleAt?.toISOString()||'the next eligible date'}.`,profileEditEligibleAt:updated.profileEditEligibleAt},{status:423});

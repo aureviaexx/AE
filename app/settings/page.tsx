@@ -20,7 +20,6 @@ import {removeCurrentBrowserPushSubscription} from '@/lib/push-browser';
 import AccountContactVerification from '@/components/AccountContactVerification';
 import AccountAppPreferences from '@/components/AccountAppPreferences';
 import AppearanceSettings from '@/components/AppearanceSettings';
-import FileEncryptionEnrollment from '@/components/FileEncryptionEnrollment';
 import {SUPPORT_CHAT_SHOW_EVENT} from '@/lib/support-chat-preferences';
 import {uploadProfilePhoto} from '@/lib/profile-photo-upload';
 
@@ -206,7 +205,7 @@ export default function Settings(){
 					{loading&&!profile&&<div className="account-empty" role="status">{translate('loadingProfile')}</div>}
 				</section>{profile&&<AccountContactVerification country={profile.country}/>}</>}
 				{section==='security'&&<div role="tabpanel"><SecurityCenter email={profile?.email||session?.user?.email||''} twoFactorEnabled={profile?.twoFactorEnabled||false} twoFactorAvailable={profile?.twoFactorAvailable||false}/>
-					{session?.user?.id&&<div className="mt-4"><FileEncryptionEnrollment userId={session.user.id}/></div>}
+
 					<section className="account-panel card mt-4 p-5" aria-labelledby="delete-account-heading"><div className="flex items-center gap-2"><Trash2 size={17} className="text-loss"/><h3 id="delete-account-heading" className="font-semibold">Delete My Account</h3></div><p className="mt-2 max-w-2xl text-sm muted">This permanently deletes your account and uploads. You must have no pending or approved funding requests or non-zero balance; re-enter your password and type DELETE to confirm.</p>
 						{!showDeleteForm?<button type="button" className="btn mt-4 bg-loss text-black" onClick={()=>setShowDeleteForm(true)}>Delete My Account</button>:<form className="mt-4 grid max-w-xl gap-3" onSubmit={event=>void deleteAccount(event)}>
 							<label className="account-label">Current password<input className="input" type="password" autoComplete="current-password" required maxLength={128} value={deletePassword} onChange={event=>setDeletePassword(event.target.value)}/></label>

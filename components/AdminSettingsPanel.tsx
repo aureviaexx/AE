@@ -4,7 +4,6 @@ import {FormEvent,useEffect,useRef,useState} from 'react';
 import {RefreshCw,Save} from 'lucide-react';
 import {useSession} from 'next-auth/react';
 import ProfileAvatar,{notifyProfileAvatarUpdated} from '@/components/ProfileAvatar';
-import FileEncryptionEnrollment from '@/components/FileEncryptionEnrollment';
 import {uploadProfilePhoto} from '@/lib/profile-photo-upload';
 import {tierBoostSettingKeys} from '@/lib/tier-boost-settings';
 
@@ -94,7 +93,6 @@ export default function AdminSettingsPanel(){
 		<section className="account-panel card mb-4 p-5"><div className="account-panel-title"><div><h2>Administrator profile</h2><p className="account-panel-subtitle">Profile photos use private server-managed storage and do not require an encryption or recovery code.</p></div></div>
 			<div className="mt-4 flex flex-wrap items-center gap-4"><ProfileAvatar className="admin-settings-avatar" size={72} alt="Administrator profile photo" previewUrl={avatarPreviewUrl}/><div className="grid gap-2"><strong>{session?.user?.name||session?.user?.email||'Administrator'}</strong><label className="account-label">Profile photo<input className="input mt-1" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose administrator profile photo" onChange={event=>selectAvatarFile(event.target.files?.[0]||null)}/></label><button className="btn min-h-11 w-fit bg-white/5" type="button" disabled={!avatarFile||avatarSaving} onClick={()=>void uploadAvatar()}>{avatarSaving?'Uploading…':'Upload photo'}</button>{avatarPreviewUrl&&<small className="muted" role="status">Preview selected photo. Upload it to save it to your profile.</small>}</div></div>
 		</section>
-		{session?.user?.id&&<div className="mb-4"><FileEncryptionEnrollment userId={session.user.id}/></div>}
 		<section className="account-panel card p-5"><div className="account-panel-title"><div><h2>Configured values</h2><p className="account-panel-subtitle">Saving a value records an administrator audit event.</p></div></div>
 			{loading?<p className="account-empty" role="status">Loading system settings…</p>:<>
 				<div className="account-panel mt-4 p-4">

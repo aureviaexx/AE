@@ -56,7 +56,7 @@ export default function FloatingSupportChat(){
 		try{
 			const [response,notificationResponse]=await Promise.all([
 				fetch('/api/support',{cache:'no-store'}),
-				fetch('/api/notifications?limit=20',{cache:'no-store'}),
+				fetch('/api/notifications/unread',{cache:'no-store'}),
 			]);
 			const result=await response.json();
 			if(!response.ok)throw new Error(result.error||'Support messages are temporarily unavailable.');
@@ -66,8 +66,8 @@ export default function FloatingSupportChat(){
 			const newestAdminMessage=nextConversations.flatMap(item=>item.messages).filter(item=>item.authorType==='ADMIN').reduce<string|null>((latest,item)=>!latest||item.createdAt>latest?item.createdAt:latest,null);
 			let newestUnreadNotification:string|null=null;
 			if(notificationResponse.ok){
-				const notifications=await notificationResponse.json() as {latestUnreadAt?:string|null};
-				newestUnreadNotification=notifications.latestUnreadAt??null;
+				const unreadStatus=await notificationResponse.json() as {latestUnreadAt?:string|null};
+				newestUnreadNotification=unreadStatus.latestUnreadAt??null;
 			}else{
 				console.error('Chat notification indicator could not refresh.',notificationResponse.status);
 			}
@@ -85,7 +85,7 @@ export default function FloatingSupportChat(){
 					setHasUnread(false);
 				}
 			}catch{}
-			setError(notificationResponse.ok?'':'Unread notification status is temporarily unavailable.');
+			setError('');
 		}catch(exception){setError(exception instanceof Error?exception.message:'Support messages are temporarily unavailable.')}
 	},[open,status,userId]);
 
