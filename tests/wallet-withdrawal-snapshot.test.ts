@@ -162,7 +162,7 @@ describe('internal wallet funding requests',()=>{
 		expect(response.status).toBe(201);
 		expect(body.withdrawalDestination).toBeNull();
 		expect(storedRequest).toMatchObject({
-			method:'Internal REAL withdrawal request',
+			method:'Internal Real withdrawal request',
 			paymentMethodId:null,
 			transactionReference:null,
 			network:null,

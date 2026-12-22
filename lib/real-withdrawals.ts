@@ -21,7 +21,7 @@ export async function getRealWithdrawableBalance(tx:TransactionClient,userId:str
 				accountMode:AccountMode.REAL,
 				OR:[
 					{
-						reference:{startsWith:'Real:SIMULATED_TRADE:SELL:'},
+						reference:{startsWith:'REAL:SIMULATED_TRADE:SELL:'},
 						entries:{
 							some:{type:EntryType.CREDIT,account:{is:{code:`USER:${userId}:REAL:USD`}}},
 							none:{type:EntryType.CREDIT,account:{is:{code:'SYSTEM:REAL:SIMULATED_TRADING_EARNINGS:USD'}}},

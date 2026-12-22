@@ -190,7 +190,7 @@ describe('REAL-only investment allocations',()=>{
 		}));
 
 		expect(response.status).toBe(400);
-		expect((await response.json()).error).toContain('Insufficient available REAL account cash');
+		expect((await response.json()).error).toContain('Insufficient available Real account cash');
 		expect(mocks.getRealWalletReservations).toHaveBeenCalledWith(tx,'real-user','USD');
 		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
 	});
@@ -252,7 +252,7 @@ describe('REAL-only investment allocations',()=>{
 		}));
 
 		expect(response.status).toBe(400);
-		expect((await response.json()).error).toContain('Insufficient available REAL account cash');
+		expect((await response.json()).error).toContain('Insufficient available Real account cash');
 		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
 	});
 });

@@ -90,7 +90,7 @@ describe('DEMO AI recommendation route',()=>{
 			'user-1',
 			AccountMode.DEMO,
 			expect.objectContaining({instrumentId:'inst-1',side:'BUY',type:'MARKET',quantity:0.2}),
-			expect.stringMatching(/^DEMO-AI-/),
+			expect.stringMatching(/^Demo-AI-/),
 		);
 	});
 
@@ -153,7 +153,7 @@ describe('DEMO AI recommendation route',()=>{
 		const response=await POST();
 
 		expect(response.status).toBe(503);
-		expect(log).toHaveBeenCalledWith('Automatic DEMO AI trade failed.',{name:'Error',code:'P2034'});
+		expect(log).toHaveBeenCalledWith('Automatic Demo AI trade failed.',{name:'Error',code:'P2034'});
 		log.mockRestore();
 	});
 });

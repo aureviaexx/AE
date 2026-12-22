@@ -35,7 +35,7 @@ export async function GET(request:Request){
 				const total=balanceByAccount.get(accountByUserMode.get(key)??'')??new Prisma.Decimal(0);
 				return Prisma.Decimal.max(new Prisma.Decimal(0),roundUsdAmount(total).minus(reservationByAccount.get(key)??0));
 			};
-			return {...user,availableBalances:{Real:available(AccountMode.REAL)}};
+			return {...user,availableBalances:{REAL:available(AccountMode.REAL)}};
 		});
 		return NextResponse.json(jsonSafe({items}),{headers:{'Cache-Control':'private, no-store'}});
 	}catch(error){

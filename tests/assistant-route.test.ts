@@ -185,8 +185,8 @@ describe('Aurevia AI financial and platform intelligence',()=>{
 
 	it('keeps DEMO profits separate from withdrawable REAL wallet funds',async()=>{
 		const {body}=await ask('Can DEMO profits be withdrawn?');
-		expect(body.answer).toContain('cannot be transferred to a REAL wallet');
-		expect(body.answer).toContain('never credits withdrawable REAL funds');
+		expect(body.answer).toContain('cannot be transferred to a Real wallet');
+		expect(body.answer).toContain('never credits withdrawable Real funds');
 		expect(mocks.ledgerFindUnique).not.toHaveBeenCalled();
 	});
 

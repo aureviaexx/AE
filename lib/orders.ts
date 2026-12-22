@@ -80,13 +80,6 @@ export async function resolveExecutionQuote(symbol:string,side?:OrderSide,isolat
 }
 
 export async function resolveDemoExecutionQuote(symbol:string,side?:OrderSide,isolatedFixturePrice?:number,observedAt?:string):Promise<ValidatedExecutionQuote>{
- if(Number.isFinite(isolatedFixturePrice)&&Number(isolatedFixturePrice)>0){
-  const price=Number(isolatedFixturePrice);
-  const quote={price,bid:price,ask:price,updatedAt:observedAt&&Number.isFinite(Date.parse(observedAt))?observedAt:new Date().toISOString(),source:'Aurevia Internal'};
-   assertFreshQuote(quote.updatedAt);
-   if(!Number.isFinite(quote.price)||quote.price<=0)throw new Error('MARKET_QUOTE_UNAVAILABLE');
-  return quote;
- }
  return resolveExecutionQuote(symbol,side,isolatedFixturePrice,observedAt);
 }
 
@@ -262,7 +255,7 @@ export async function executeRealOrderTx(tx:Prisma.TransactionClient,orderId:str
   );
  }
  await tx.ledgerTransaction.create({data:{
-  reference:`Real:SIMULATED_TRADE:${order.side}:${order.id}:${executionId}`,
+  reference:`REAL:SIMULATED_TRADE:${order.side}:${order.id}:${executionId}`,
   description:`Real internal simulated ${order.side.toLowerCase()} ${instrument.symbol} · ${settlementCurrency}`,
   accountMode:AccountMode.REAL,entries:{create:entries},
  }});

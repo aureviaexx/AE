@@ -14,7 +14,7 @@ export async function getWalletBackedPaperInstrumentIds(tx:TransactionClient,use
 	const filledOrders=orders.filter(order=>order.filledQuantity.gt(0));
 	if(!filledOrders.length||!usdAccount)return new Set<string>();
 	const references=await tx.ledgerTransaction.findMany({
-		where:{accountMode:AccountMode.REAL,reference:{startsWith:'Real:SIMULATED_TRADE:'},entries:{some:{accountId:usdAccount.id}}},
+		where:{accountMode:AccountMode.REAL,reference:{startsWith:'REAL:SIMULATED_TRADE:'},entries:{some:{accountId:usdAccount.id}}},
 		select:{reference:true},
 	});
 	const referenceSet=new Set(references.map(transaction=>transaction.reference));
@@ -22,7 +22,7 @@ export async function getWalletBackedPaperInstrumentIds(tx:TransactionClient,use
 	for(const order of filledOrders){
 		const executionQuantity=order.executions.reduce((sum,execution)=>sum.plus(execution.quantity),new Prisma.Decimal(0));
 		const complete=executionQuantity.equals(order.filledQuantity)&&order.executions.every(execution=>
-			!!execution.providerExecutionId&&referenceSet.has(`Real:SIMULATED_TRADE:${order.side}:${order.id}:${execution.providerExecutionId}`),
+			!!execution.providerExecutionId&&referenceSet.has(`REAL:SIMULATED_TRADE:${order.side}:${order.id}:${execution.providerExecutionId}`),
 		);
 		byInstrument.set(order.instrumentId,(byInstrument.get(order.instrumentId)??true)&&complete);
 	}

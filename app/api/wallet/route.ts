@@ -131,7 +131,7 @@ export async function GET(request:Request){
 			include:{entries:{where:{accountId:{in:accountIds}},select:{type:true,amount:true,account:{select:{currency:true}}}}},
 			}):Promise.resolve([]),
 			usdAccountIds.length?db.ledgerTransaction.findMany({
-			where:{accountMode:AccountMode.REAL,reference:{startsWith:'Real:SIMULATED_TRADE:'},entries:{some:{accountId:{in:usdAccountIds}}}},
+			where:{accountMode:AccountMode.REAL,reference:{startsWith:'REAL:SIMULATED_TRADE:'},entries:{some:{accountId:{in:usdAccountIds}}}},
 			orderBy:{createdAt:'desc'},
 			take:100,
 			include:{entries:{where:{accountId:{in:usdAccountIds}},select:{type:true,amount:true,account:{select:{currency:true}}}}},

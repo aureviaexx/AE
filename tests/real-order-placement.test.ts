@@ -231,6 +231,7 @@ describe('REAL internal wallet-funded order placement',()=>{
 
 	it('fails closed for DEMO execution when external quotes are unavailable',async()=>{
 		mocks.marketQuote.mockRejectedValue(new MarketDataError('External market data is disabled.',503));
+		mocks.user.mockResolvedValue({id:'user-1',role:'USER',status:'ACTIVE',accountMode:AccountMode.DEMO,accountRestricted:false});
 		await expect(resolveDemoExecutionQuote('BTC/USD')).rejects.toBeInstanceOf(MarketDataError);
 		await expect(placeOrder('user-1',AccountMode.DEMO,input(),'demo-unavailable-quote-order-001'))
 			.rejects.toBeInstanceOf(MarketDataError);
