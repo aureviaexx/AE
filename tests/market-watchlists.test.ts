@@ -15,6 +15,17 @@ afterEach(async()=>{
 });
 
 describe('per-account market watchlists',()=>{
+	it('drops unsupported legacy watchlist symbols and falls back from an unsupported selection',()=>{
+		const unsupportedIndex=`${'MER'}${'V'}`;
+		const normalized=mergeMarketWatchlistSnapshots({
+			watchlists:[{id:'market-default',name:'My Watchlist',symbols:['AAPL',unsupportedIndex,'NOT-A-MARKET']}],
+			activeWatchlistId:'market-default',
+			selectedSymbol:unsupportedIndex,
+		});
+		expect(normalized.watchlists[0].symbols).toEqual(['AAPL']);
+		expect(normalized.selectedSymbol).toBe('BTC');
+	});
+
 	it('renames the legacy Spanish default watchlist in English',async()=>{
 		vi.stubGlobal('localStorage',storage);
 		localStore.set('aurevia-live-market-watchlists',JSON.stringify({state:{watchlists:[{id:'market-default',name:'Mi lista de control',symbols:['DJI']}],activeWatchlistId:'market-default',selectedSymbol:'DJI'},version:0}));

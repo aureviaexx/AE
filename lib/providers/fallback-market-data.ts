@@ -17,7 +17,7 @@ type QuoteFields={
 
 const fmpIndexSymbols:Record<string,string>={
 	DJI:'^DJI',SPX:'^GSPC',NASDAQ:'^IXIC',SP100:'^OEX',NDX:'^NDX',
-	DAX:'^GDAXI',IBEX:'^IBEX',NIKKEI:'^N225',MERV:'^MERV',
+	DAX:'^GDAXI',IBEX:'^IBEX',NIKKEI:'^N225',
 };
 const massiveIndexSymbols:Record<string,string>={
 	DJI:'I:DJI',SPX:'I:SPX',NASDAQ:'I:COMP',SP100:'I:OEX',NDX:'I:NDX',
@@ -335,7 +335,9 @@ export class FinancialModelingPrepMarketProvider{
 	}
 }
 
-const binanceSymbols:Record<string,string>={BTC:'BTCUSDT',ETH:'ETHUSDT'};
+const binanceSymbols:Record<string,string>={
+	BTC:'BTCUSDT',ETH:'ETHUSDT',SOL:'SOLUSDT',XRP:'XRPUSDT',BNB:'BNBUSDT',DOGE:'DOGEUSDT',
+};
 const binanceIntervals:Record<string,string>={
 	'1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1h':'1h','4h':'4h',
 	'1d':'1d','1wk':'1w','1mo':'1M',

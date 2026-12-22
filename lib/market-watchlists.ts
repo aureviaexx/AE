@@ -2,7 +2,7 @@
 
 import {create} from 'zustand';
 import {createJSONStorage,persist} from 'zustand/middleware';
-import {DEFAULT_WATCHLIST} from '@/lib/live-market';
+import {DEFAULT_WATCHLIST,getMarketAsset} from '@/lib/live-market';
 
 export type MarketWatchlist={id:string;name:string;symbols:string[]};
 export type MarketWatchlistSnapshot={watchlists:MarketWatchlist[];activeWatchlistId:string;selectedSymbol:string};
@@ -59,10 +59,11 @@ export function normalizeMarketWatchlistSnapshot(value:unknown):MarketWatchlistS
     const name=list.name.trim().slice(0,36);
     if(!id||!name||seenIds.has(id))return [];
     seenIds.add(id);
-    return [{id,name,symbols:[...new Set(list.symbols.map(symbol=>symbol.trim().toUpperCase()).filter(Boolean))].slice(0,200)}];
+    return [{id,name,symbols:[...new Set(list.symbols.map(symbol=>symbol.trim().toUpperCase()).filter(symbol=>!!getMarketAsset(symbol)))].slice(0,200)}];
   }).slice(0,25);
   if(!watchlists.length)return null;
-  const selectedSymbol=value.selectedSymbol.trim().toUpperCase().slice(0,48)||'BTC';
+  const selectedCandidate=value.selectedSymbol.trim().toUpperCase().slice(0,48);
+  const selectedSymbol=getMarketAsset(selectedCandidate)?selectedCandidate:'BTC';
   const activeWatchlistId=watchlists.some(list=>list.id===value.activeWatchlistId)
     ?value.activeWatchlistId
     :watchlists[0].id;
