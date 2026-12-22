@@ -16,7 +16,7 @@ type CandleSeries=ISeriesApi<'Candlestick'>;
 type LineSeriesApi=ISeriesApi<'Line'>;
 type IndicatorValue={time:number;value:number};
 
-export default function LivePriceChart({candles,quote,timeframe,interval,loading,error,source,historyStale=false,assetId,quoteOnly=false,restoreSavedTimeframe=false,onTimeframeChange,onBuy,onSell,onRetry}:{candles:MarketCandle[];quote?:MarketQuote;timeframe:TimeframeId;interval?:string;loading:boolean;error:string;source?:string;historyStale?:boolean;assetId?:string;quoteOnly?:boolean;restoreSavedTimeframe?:boolean;onTimeframeChange:(timeframe:TimeframeId)=>void;onBuy?:()=>void;onSell?:()=>void;onRetry?:()=>void}){
+export default function LivePriceChart({candles,quote,timeframe,interval,loading,error,source,historyStale=false,assetId,quoteOnly=false,restoreSavedTimeframe=false,supportedTimeframes,onTimeframeChange,onBuy,onSell,onRetry}:{candles:MarketCandle[];quote?:MarketQuote;timeframe:TimeframeId;interval?:string;loading:boolean;error:string;source?:string;historyStale?:boolean;assetId?:string;quoteOnly?:boolean;restoreSavedTimeframe?:boolean;supportedTimeframes?:readonly TimeframeId[];onTimeframeChange:(timeframe:TimeframeId)=>void;onBuy?:()=>void;onSell?:()=>void;onRetry?:()=>void}){
 	const {data:session}=useSession();
 	const userId=session?.user?.id;
 	const wrap=useRef<HTMLDivElement>(null);
@@ -511,7 +511,7 @@ export default function LivePriceChart({candles,quote,timeframe,interval,loading
 		</div>}
 		<div className="live-chart-toolbar" role="toolbar" aria-label="Chart display controls">
 			<div className="live-chart-timeframes" role="group" aria-label="Chart timeframe">
-				{CHART_TIMEFRAMES.map(item=><button type="button" key={item.id} aria-pressed={timeframe===item.id} onClick={()=>onTimeframeChange(item.id)}>{item.label}</button>)}
+				{CHART_TIMEFRAMES.filter(item=>!supportedTimeframes||supportedTimeframes.includes(item.id)).map(item=><button type="button" key={item.id} aria-pressed={timeframe===item.id} onClick={()=>onTimeframeChange(item.id)}>{item.label}</button>)}
 			</div>
 			<div className="live-chart-tools">
 				<button type="button" aria-pressed={showAverages} onClick={()=>setShowAverages(value=>!value)}>MA</button>

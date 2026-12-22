@@ -148,8 +148,11 @@ function LiveMarketDashboardContent(){
   },[]);
   useEffect(()=>{
     if(catalogueLoading||!catalogueAssets.length)return;
-    if(!catalogueAssets.some(asset=>asset.id===selectedSymbol))selectSymbol(catalogueAssets[0].id);
-  },[catalogueAssets,catalogueLoading,selectedSymbol,selectSymbol]);
+    const selected=catalogueAssets.find(asset=>asset.id===selectedSymbol)||catalogueAssets[0];
+    if(selected.id!==selectedSymbol)selectSymbol(selected.id);
+    const supported=(selected as LiveMarketAsset&{supportedTimeframes?:TimeframeId[]}).supportedTimeframes;
+    if(supported?.length&&!supported.includes(timeframe))setTimeframe(supported[0]);
+  },[catalogueAssets,catalogueLoading,selectedSymbol,timeframe,selectSymbol]);
   useEffect(()=>{if(!getMarketAsset(selectedSymbol))selectSymbol('BTC')},[selectedSymbol,selectSymbol]);
   useEffect(()=>{
     const asset=getMarketAssetForTradingSymbol(requestedSymbol);
@@ -461,7 +464,7 @@ function LiveMarketDashboardContent(){
               {marketDataExplanation.explanation.caveat&&<p className="mt-1 text-xs muted">{marketDataExplanation.explanation.caveat}</p>}
             </div>}
           </section>}
-          <LivePriceChart assetId={selectedAsset.id} candles={historyQuery.data?.candles||[]} quote={activeQuote||undefined} timeframe={timeframe} onTimeframeChange={setTimeframe} interval={historyQuery.data?.interval} source={historyQuery.data?.source} historyStale={historyQuery.data?.isStale} loading={historyQuery.isFetching} error={historyQuery.error instanceof Error?historyQuery.error.message:''} onRetry={()=>void historyQuery.refetch()}/>
+          <LivePriceChart assetId={selectedAsset.id} candles={historyQuery.data?.candles||[]} quote={activeQuote||undefined} timeframe={timeframe} onTimeframeChange={setTimeframe} interval={historyQuery.data?.interval} source={historyQuery.data?.source} historyStale={historyQuery.data?.isStale} loading={historyQuery.isFetching} error={historyQuery.error instanceof Error?historyQuery.error.message:''} supportedTimeframes={(catalogueAssets.find(asset=>asset.id===selectedAsset.id) as LiveMarketAsset&{supportedTimeframes?:TimeframeId[]}|undefined)?.supportedTimeframes} onRetry={()=>void historyQuery.refetch()}/>
           {historyQuery.isError&&<div className="live-data-alert" role={historyQuery.data?'status':'alert'}>
             {historyQuery.error instanceof Error?historyQuery.error.message:'Historical market data is temporarily unavailable.'}
             {historyQuery.data?.isCached&&` Showing saved chart history${historyQuery.data.cachedAt?` from ${new Date(historyQuery.data.cachedAt).toLocaleString()}`:''}; live history could not be refreshed.`}
