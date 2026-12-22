@@ -67,6 +67,25 @@ from pathlib import Path
 s=json.loads(Path('/tmp/service.json').read_text())
 print(json.dumps({k:s.get(k) for k in ('id','name','slug','suspended','suspendedReason')},sort_keys=True))
 PY
+          python3 - <<'PY'
+import json
+from pathlib import Path
+s=json.loads(Path('/tmp/service.json').read_text())
+found=[]
+def walk(value,path=''):
+    if isinstance(value,dict):
+        for key,item in value.items():
+            next_path=f'{path}.{key}' if path else key
+            if 'rootdir' in key.lower().replace('_','').replace('-','').replace(' ',''):
+                found.append((next_path,item))
+            walk(item,next_path)
+    elif isinstance(value,list):
+        for index,item in enumerate(value): walk(item,f'{path}[{index}]')
+walk(s)
+wrong=[(path,value) for path,value in found if str(value).strip().strip('/') not in ('','.')]
+if wrong:
+    raise SystemExit('Render root directory is not repository root. Configure it to "." (or blank), then rerun.')
+PY
           service_id=$(python3 -c 'import json;print(json.load(open("/tmp/service.json"))["id"])')
           deploy=$(curl -fsS -X POST "https://api.render.com/v1/services/$service_id/deploys" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{}')
           deploy_id=$(printf '%s' "$deploy" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("id") or d.get("deploy",{}).get("id") or "")')
