@@ -329,7 +329,7 @@ export default function UserDashboardExperience(){
 		<section className="user-dashboard-metrics" aria-label="Account overview loading">
 			{['Account balance','Portfolio value','Open positions','Open orders'].map(label=><article key={label} className="user-dashboard-metric"><div className="user-dashboard-metric-heading"><span>{label}</span></div><strong aria-hidden="true">—</strong><div className="user-dashboard-metric-foot"><span>{loading?'Loading account details…':'Unavailable'}</span></div></article>)}
 		</section>
-		<section className="user-dashboard-panel" aria-live="polite" aria-label="Market data status"><span className="user-dashboard-eyebrow">MARKET WATCH</span><h2>Market prices</h2><p>{quoteStatus}</p></section>
+		<section className="user-dashboard-panel" aria-live="polite" aria-label="Market data status"><span className="user-dashboard-eyebrow">MARKET WATCH</span><h2>Market prices</h2><p>{!overview||loading?'Loading market prices':quoteStatus}</p></section>
 		{loading&&<AureviaLoading variant="inline" label="Loading your account dashboard" className="user-dashboard-loading"/>}
 	</main></>;
 	const customerMode=overview.accountMode==='REAL'?'REAL':'DEMO';
