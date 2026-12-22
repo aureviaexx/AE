@@ -7,6 +7,10 @@ on:
         description: 'Commit SHA to deploy (defaults to selected workflow commit)'
         required: false
         default: ''
+      render_service_id:
+        description: 'Render service ID (for example, srv-...)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ jobs:
     timeout-minutes: 45
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      RENDER_SERVICE_ID: ${{ inputs.render_service_id || vars.RENDER_SERVICE_ID }}
     steps:
       - name: Verify Render API credential
         run: |
