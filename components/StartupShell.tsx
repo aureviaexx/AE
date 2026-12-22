@@ -8,7 +8,7 @@ import AureviaStartup from '@/components/AureviaStartup';
 
 const introExitDurationMs=450;
 const navigationLoaderDelayMs=250;
-const navigationLoaderTimeoutMs=15_000;
+const navigationLoaderTimeoutMs=8_000;
 
 export default function StartupShell({children}:{children:ReactNode}){
 	const pathname=usePathname();

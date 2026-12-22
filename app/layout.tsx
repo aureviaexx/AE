@@ -67,7 +67,7 @@ async function getInitialSession(isPublicLandingPage:boolean):Promise<Session|nu
      let timer:ReturnType<typeof setTimeout>|undefined;
      const sessionPromise=getServerSession(authOptions);
      const timeout=new Promise<Session|null|undefined>(resolve=>{
-       timer=setTimeout(()=>resolve(undefined),3_000);
+       timer=setTimeout(()=>resolve(undefined),1_500);
      });
      const session=await Promise.race([sessionPromise,timeout]);
      if(timer)clearTimeout(timer);

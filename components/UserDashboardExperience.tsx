@@ -247,9 +247,9 @@ export default function UserDashboardExperience(){
 	useEffect(()=>{
 		const cached=readDashboardSnapshot(sessionUserId,accountMode);
 		if(cached){
-			setOverview(null);
-			setLoading(true);
-			void load(true);
+			setOverview(cached);
+			setLoading(false);
+			void load(false);
 		}else{
 			setOverview(null);
 			void load(true);

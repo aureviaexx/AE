@@ -4,7 +4,7 @@ import {useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import AureviaLoading from '@/components/AureviaLoading';
 
-const loadingTimeoutMs=15_000;
+const loadingTimeoutMs=8_000;
 
 export default function Loading(){
 	const router=useRouter();
