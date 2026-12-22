@@ -14,7 +14,7 @@ export async function GET(request:Request,{params}:{params:Promise<{symbol:strin
   if(!asset)return NextResponse.json({error:'Unsupported market symbol.'},{status:404});
   const catalogue=await getValidatedMarketCatalogue();
   const available=catalogue.assets.find(item=>item.id===asset.id);
-  if(!available)return NextResponse.json({error:'This market symbol is unavailable because no validated provider history is currently available.'},{status:404});
+  if(!available)return NextResponse.json({error:'This market symbol is unavailable because no validated provider history is currently available.'},{status:503});
   const requested=new URL(request.url).searchParams.get('timeframe')||'1m';
   if(!TIMEFRAMES.some(timeframe=>timeframe.id===requested)||!available.supportedTimeframes.includes(requested as TimeframeId))return NextResponse.json({error:'Unsupported timeframe.'},{status:400});
   try{

@@ -16,9 +16,11 @@ async function validateAsset(asset:LiveMarketAsset,providers:ReturnType<typeof g
 	}catch{
 		return null;
 	}
-	const supported:TimeframeId[]=[];
+	const primary=await getMarketHistoryWithFallback(asset,'1m',providers).catch(()=>null);
+	if(!primary?.candles.length||!isExternalMarketDataSource(primary.source)||primary.isStale)return null;
+	const supported=['1m'] as TimeframeId[];
 	let provider='';
-	for(const timeframe of timeframes){
+	for(const timeframe of timeframes.filter(item=>item.id!=='1m')){
 		try{
 			const history=await getMarketHistoryWithFallback(asset,timeframe.id,providers);
 			if(history.candles.length&&isExternalMarketDataSource(history.source)&&!history.isStale){
@@ -27,7 +29,7 @@ async function validateAsset(asset:LiveMarketAsset,providers:ReturnType<typeof g
 			}
 		}catch{}
 	}
-	if(!supported.length)return null;
+	provider=provider||primary.source;
 	return {...asset,supportedTimeframes:supported,provider};
 }
 
@@ -37,7 +39,11 @@ export async function getValidatedMarketCatalogue(){
 	inFlight=(async()=>{
 		const config=getServerConfiguration();
 		const providers=getAdditionalMarketProviderKeys(config.marketData);
-		const assets=(await Promise.all(MARKET_ASSETS.map(asset=>validateAsset(asset,providers,CHART_TIMEFRAMES)))).filter((asset):asset is ValidatedMarketAsset=>!!asset);
+		const assets:ValidatedMarketAsset[]=[];
+		for(let offset=0;offset<MARKET_ASSETS.length;offset+=6){
+			const batch=await Promise.all(MARKET_ASSETS.slice(offset,offset+6).map(asset=>validateAsset(asset,providers,CHART_TIMEFRAMES)));
+			assets.push(...batch.filter((asset):asset is ValidatedMarketAsset=>!!asset));
+		}
 		const value={
 			assets,
 			updatedAt:new Date().toISOString(),
