@@ -80,7 +80,7 @@ export default function Kyc(){
 			<KycVerificationCenter currentTier={page.currentTier} onUpdated={refreshTier}/>
 			{page.currentTier>=2&&page.kycStatus==='APPROVED'&&<section className="account-panel card mt-4 p-5">
 				<h2 className="text-lg font-semibold">Tier 3 proof of address</h2>
-				{!page.address.trim()&&<p className="mt-3 text-sm muted"><Link className="text-link" href="/settings#profile">Add residential address</Link></p>}
+				{!page.address.trim()&&<p className="mt-3 text-sm muted"><Link className="text-link" href="/profile">Add residential address</Link></p>}
 				{proofDocuments.map(document=><div className="mt-3 rounded-lg border border-white/10 p-3 text-sm" key={document.id}><p>{document.filename} · {document.status.replaceAll('_',' ')}</p>{document.reviewNote&&<p className="mt-1 muted">{document.reviewNote}</p>}</div>)}
 				{canUploadProof&&<div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]"><label className="account-label">Proof-of-address file<input className="input" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" disabled={uploadingProof} onChange={event=>{const input=event.currentTarget;const file=input.files?.[0]||null;input.value='';if(!file)return;const validationError=getKycProofFileValidationError(file);if(validationError){setError(validationError);return}setProofFile(file);setError('')}}/>{proofFile&&<span className="text-xs muted" role="status">{proofFile.name} · {(proofFile.size/1024).toFixed(0)} KB</span>}</label><button className="btn bg-gold text-black self-end" type="button" disabled={!proofFile||uploadingProof} onClick={()=>void uploadProofOfAddress()}>{uploadingProof?'Uploading…':'Upload proof of address'}</button></div>}
 			</section>}

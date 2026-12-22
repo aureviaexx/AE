@@ -72,7 +72,7 @@ export async function POST(request:Request){
 				await createNotification(tx,{
 					userId:user.id,type:NotificationType.SECURITY,title:'Two-factor authentication enabled',
 					message:'Authenticator settings were enabled for your Aurevia account. If you did not make this change, secure your account immediately.',
-					dedupeKey:`security:${user.id}:two-factor-enabled:${randomUUID()}`,actionUrl:'/settings#security',
+					dedupeKey:`security:${user.id}:two-factor-enabled:${randomUUID()}`,actionUrl:'/security',
 				});
 				await tx.auditLog.create({data:{actorId:user.id,action:'TWO_FACTOR_ENABLED',entity:'USER',entityId:user.id,metadata:{recoveryCodeCount:recoveryCodes.length}}});
 			},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
@@ -105,7 +105,7 @@ export async function POST(request:Request){
 				await createNotification(tx,{
 					userId:user.id,type:NotificationType.SECURITY,title:'Recovery codes regenerated',
 					message:'Your one-time two-factor recovery codes were regenerated. Previously issued codes are no longer valid.',
-					dedupeKey:`security:${user.id}:recovery-codes-regenerated:${randomUUID()}`,actionUrl:'/settings#security',
+					dedupeKey:`security:${user.id}:recovery-codes-regenerated:${randomUUID()}`,actionUrl:'/security',
 				});
 			},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
 			await clearPersistentRateLimit(rateLimitKey);
@@ -124,7 +124,7 @@ export async function POST(request:Request){
 			await createNotification(tx,{
 				userId:user.id,type:NotificationType.SECURITY,title:'Two-factor authentication disabled',
 				message:'Authenticator settings were disabled for your Aurevia account. If you did not make this change, secure your account immediately.',
-				dedupeKey:`security:${user.id}:two-factor-disabled:${randomUUID()}`,actionUrl:'/settings#security',
+				dedupeKey:`security:${user.id}:two-factor-disabled:${randomUUID()}`,actionUrl:'/security',
 			});
 			await tx.auditLog.create({data:{actorId:user.id,action:'TWO_FACTOR_DISABLED',entity:'USER',entityId:user.id,metadata:{activeSessionsRevoked:true}}});
 		},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});

@@ -55,7 +55,7 @@ export async function consumeSecondFactor(tx:SecurityTransaction,input:{
 			title:'Two-factor recovery code used',
 			message:'A one-time recovery code was used to verify a sign-in or security change. If this was not you, secure your account immediately.',
 			dedupeKey:`security:${input.userId}:recovery-used:${recoveryCode.id}`,
-			actionUrl:'/settings#security',
+			actionUrl:'/security',
 		});
 		return true;
 	}
@@ -86,7 +86,7 @@ async function recordRateLimitNotification(userId:string){
 		userId,type:NotificationType.SECURITY,title:'Repeated security verification failures',
 		message:'Repeated unsuccessful security verification attempts were detected. If you do not recognize this activity, change your password and review active sessions.',
 		dedupeKey:`security:${userId}:reauth-rate-limited:${Math.floor(Date.now()/900_000)}`,
-		actionUrl:'/settings#security',
+		actionUrl:'/security',
 	});
 }
 

@@ -103,7 +103,7 @@ export async function POST(request:Request){
 				title:action==='logout-all'?'Signed out of all devices':'Active sessions updated',
 				message:action==='logout-all'?'Your Aurevia account was signed out of all devices. If you did not make this change, change your password and contact support.':action==='logout-others'?'Other active Aurevia sessions were signed out.':'An active Aurevia session was revoked.',
 				dedupeKey:`security:${user.id}:sessions:${action}:${now.toISOString()}`,
-				actionUrl:'/settings#security',
+				actionUrl:'/security',
 			});
 			await tx.auditLog.create({data:{actorId:user.id,action:action==='logout-all'?'LOGOUT_ALL_DEVICES':action==='logout-others'?'LOGOUT_OTHER_SESSIONS':'SESSION_REVOKED',entity:'SECURITY_SESSION',entityId:sessionId||user.id,metadata:{currentSessionRevoked:currentRevoked}}});
 		},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});

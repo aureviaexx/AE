@@ -31,7 +31,7 @@ export default function Settings(){
 	const routeSection=pathname==='/'?'profile':pathname.startsWith('/profile')?'profile':pathname.startsWith('/preferences')?'preferences':pathname.startsWith('/security')?'security':'profile';
 	const [profile,setProfile]=useState<Profile|null>(null);
 	const [section,setSection]=useState<'profile'|'security'|'preferences'>(routeSection);
-	const [mobileHome,setMobileHome]=useState(true);
+	const [mobileHome,setMobileHome]=useState(pathname==='/settings');
 	const [settingsSearch,setSettingsSearch]=useState('');
 	const [message,setMessage]=useState('');
 	const [error,setError]=useState('');
@@ -93,9 +93,9 @@ export default function Settings(){
 
 	const settingsGroups=[
 		{title:'Basic',tone:'basic',links:[
-			{label:'Account Details',description:'Your personal profile and verification',href:'/settings#profile',icon:UserRound},
-			{label:'Security',description:'Password, two-factor authentication, and active sessions',href:'/settings#security',icon:KeyRound},
-			{label:'Preferences',description:'Language, currency, appearance and notification controls',href:'/settings#preferences',icon:Settings2},
+			{label:'Account Details',description:'Your personal profile and verification',href:'/profile',icon:UserRound},
+			{label:'Security',description:'Password, two-factor authentication, and active sessions',href:'/security',icon:KeyRound},
+			{label:'Preferences',description:'Language, currency, appearance and notification controls',href:'/preferences',icon:Settings2},
 			{label:'Notifications',description:'View your account notifications',href:'/notifications',icon:Bell},
 			{label:'Applications',description:'Card applications and designs',href:'/cards',icon:CreditCard},
 			{label:'Activity history',description:'Review wallet transactions',href:'/wallet/transactions',icon:Activity},
@@ -221,7 +221,7 @@ export default function Settings(){
 							<span className="settings-preferences-avatar"><ProfileAvatar className="settings-preferences-avatar-image" size={58} alt={translate('profilePhotoAlt')}/></span>
 							<div><span className="account-kicker">YOUR AUREVIA EXPERIENCE</span><h2 id="settings-preferences-heading">Preferences</h2><div className="settings-preferences-account"><b>{profile?.name||session?.user?.name||translate('personalProfile')}</b><span>{profile?.email||session?.user?.email||translate('loadingProfile')}</span></div></div>
 						</div>
-						<Link href="/settings#profile" className="settings-preferences-profile-link"><UserRound size={14}/> Edit profile <ChevronRight size={14}/></Link>
+						<Link href="/profile" className="settings-preferences-profile-link"><UserRound size={14}/> Edit profile <ChevronRight size={14}/></Link>
 					</section>
 					<section className="account-panel card settings-appearance-panel" aria-labelledby="settings-appearance-title">
 						<div className="account-panel-title"><div><h2 id="settings-appearance-title">Appearance</h2></div><Settings2 size={18} className="gold" aria-hidden="true"/></div>

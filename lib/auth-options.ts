@@ -288,7 +288,7 @@ export const authOptions:NextAuthOptions={
         }catch(error){
           if(!(error instanceof RateLimitError))throw error;
           await writeLoginAudit('FAILED',authenticatedUser.id,undefined,'RATE_LIMITED');
-          try{await createNotification(db,{userId:authenticatedUser.id,type:NotificationType.SECURITY,title:'Suspicious sign-in attempts',message:'Repeated unsuccessful sign-in attempts were detected. If you do not recognize this activity, change your password and review active sessions.',dedupeKey:`security:${authenticatedUser.id}:login-rate-limited:${Math.floor(Date.now()/900_000)}`,actionUrl:'/settings#security'});}catch{console.warn('Unable to persist authentication security notification.')}
+          try{await createNotification(db,{userId:authenticatedUser.id,type:NotificationType.SECURITY,title:'Suspicious sign-in attempts',message:'Repeated unsuccessful sign-in attempts were detected. If you do not recognize this activity, change your password and review active sessions.',dedupeKey:`security:${authenticatedUser.id}:login-rate-limited:${Math.floor(Date.now()/900_000)}`,actionUrl:'/security'});}catch{console.warn('Unable to persist authentication security notification.')}
           return null;
         }
         await writeLoginAudit('FAILED',authenticatedUser.id,undefined,'INVALID_CREDENTIALS');
@@ -481,7 +481,7 @@ export const authOptions:NextAuthOptions={
       if(!user.id)return;
       const bucket=Math.floor(Date.now()/300_000);
       try{
-        await createNotification(db,{userId:user.id,type:NotificationType.SECURITY,title:'New sign-in',message:'A successful sign-in to your Aurevia Exchange account was recorded.',dedupeKey:`security:${user.id}:signin:${bucket}`,actionUrl:'/settings#security'});
+        await createNotification(db,{userId:user.id,type:NotificationType.SECURITY,title:'New sign-in',message:'A successful sign-in to your Aurevia Exchange account was recorded.',dedupeKey:`security:${user.id}:signin:${bucket}`,actionUrl:'/security'});
       }catch{
         console.warn('Unable to persist sign-in notification.');
       }

@@ -26,9 +26,9 @@ function getOnboardingSteps(input:{
 	tierRequestStatus:string|null;
 }):OnboardingStep[]{
 	const steps:OnboardingStep[]=[];
-	if(!input.requirements.nameComplete)steps.push({id:'complete_name',title:'Add your full name',href:'/settings#profile'});
-	if(!input.requirements.countryComplete)steps.push({id:'select_country',title:'Select your country',href:'/settings#profile'});
-	if(!input.requirements.phoneComplete)steps.push({id:'add_phone',title:'Add a valid phone number',href:'/settings#profile'});
+	if(!input.requirements.nameComplete)steps.push({id:'complete_name',title:'Add your full name',href:'/profile'});
+	if(!input.requirements.countryComplete)steps.push({id:'select_country',title:'Select your country',href:'/profile'});
+	if(!input.requirements.phoneComplete)steps.push({id:'add_phone',title:'Add a valid phone number',href:'/profile'});
 
 	if(input.accountMode===AccountMode.REAL&&input.requirements.profileComplete){
 		if(input.kycStatus==='REJECTED'||input.kycStatus==='NEEDS_CHANGES'||input.proofOfAddressDocuments.some(document=>['REJECTED','RESUBMISSION_REQUIRED'].includes(document.status))){
@@ -36,7 +36,7 @@ function getOnboardingSteps(input:{
 		}else if(input.kycStatus!=='APPROVED'){
 			steps.push({id:'submit_aurevia_verification',title:'Submit identity details and evidence for Aurevia Verify review',href:'/kyc'});
 		}else if(input.currentTier===2&&!input.addressProvided){
-			steps.push({id:'provide_residential_address',title:'Add your residential address',href:'/settings#profile'});
+			steps.push({id:'provide_residential_address',title:'Add your residential address',href:'/profile'});
 		}else if(input.currentTier===2&&!input.proofOfAddressDocuments.some(document=>!['REJECTED','RESUBMISSION_REQUIRED'].includes(document.status))){
 			steps.push({id:'upload_proof_of_address',title:'Upload proof of address',href:'/kyc'});
 		}else if(input.tierRequestStatus==='NEEDS_INFORMATION'){

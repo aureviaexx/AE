@@ -83,10 +83,10 @@ export default function AccountTierPanel(){
 	const latest=data?.requests[0];
 	const requirements=data?.requirements;
 	const checks=[
-		{label:'Full name provided',complete:requirements?.nameComplete,href:'/settings#profile'},
-		{label:'Country selected',complete:requirements?.countryComplete,href:'/settings#profile'},
+		{label:'Full name provided',complete:requirements?.nameComplete,href:'/profile'},
+		{label:'Country selected',complete:requirements?.countryComplete,href:'/profile'},
 		{label:'Aurevia Verify identity review approved',complete:requirements?.identityApproved,href:'/kyc'},
-		{label:'Residential address provided',complete:requirements?.addressProvided,href:'/settings#profile'},
+		{label:'Residential address provided',complete:requirements?.addressProvided,href:'/profile'},
 		{label:'Proof of address uploaded',complete:requirements?.proofOfAddressUploaded,href:'/kyc'},
 	];
 	const completedRequirements=checks.filter(item=>item.complete).length;
@@ -124,7 +124,7 @@ export default function AccountTierPanel(){
 					<div className="tier-panel-heading"><div><span>YOUR CHECKLIST</span><h2>Completed and outstanding</h2></div><ShieldCheck size={18}/></div>
 					<div className="tier-checklist">{checks.map(item=><div className={`tier-check ${item.complete?'is-done':''}`} key={item.label}><span>{item.complete?<Check size={14}/>:<Clock3 size={14}/>}</span><span>{item.label}</span>{!item.complete&&<Link href={item.href}>Complete</Link>}</div>)}</div>
 					<OnboardingAssistant/>
-					<div className="tier-panel-actions"><Link className="button-secondary" href="/settings#profile">Edit profile</Link>{data.accountMode==='REAL'&&<Link className="button-secondary" href="/kyc">Identity verification</Link>}</div>
+					<div className="tier-panel-actions"><Link className="button-secondary" href="/profile">Edit profile</Link>{data.accountMode==='REAL'&&<Link className="button-secondary" href="/kyc">Identity verification</Link>}</div>
 				</section>
 				<section className="tier-panel">
 					<div className="tier-panel-heading"><div><span>AVAILABLE ACCESS</span><h2>Account permissions</h2></div><LockKeyhole size={18}/></div>

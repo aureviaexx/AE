@@ -139,7 +139,7 @@ export async function getUserActivity(userId:string,accountMode:AccountMode,cate
       details:{message:notification.message,accountMode:notification.accountMode||accountMode,isRead:notification.isRead,hasDelivery:Boolean(notification.pushOutbox),relatedEntity:notification.relatedEntity},
     })),
     ...auditLogs.filter(audit=>audit.entity==='LOGIN').map(audit=>({
-      id:audit.id,category:'security' as const,action:audit.action==='LOGIN_SUCCESS'?'Successful sign-in':audit.action==='LOGOUT_SUCCESS'?'Signed out':'Failed sign-in',timestamp:audit.createdAt.toISOString(),asset:'ACCOUNT',quantity:'0',price:null,amount:'0',status:audit.action==='LOGIN_FAILED'?'FAILED':'SUCCESS',source:'audit' as const,sourceLabel:'Login history',adminInitiated:false,pnl:null,link:'/settings#security',details:{eventType:audit.action},
+      id:audit.id,category:'security' as const,action:audit.action==='LOGIN_SUCCESS'?'Successful sign-in':audit.action==='LOGOUT_SUCCESS'?'Signed out':'Failed sign-in',timestamp:audit.createdAt.toISOString(),asset:'ACCOUNT',quantity:'0',price:null,amount:'0',status:audit.action==='LOGIN_FAILED'?'FAILED':'SUCCESS',source:'audit' as const,sourceLabel:'Login history',adminInitiated:false,pnl:null,link:'/security',details:{eventType:audit.action},
     })),
   ];
   const auditByEntity=new Map<string,typeof auditLogs>();

@@ -5,7 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 export default function AboutMe(){
 	return <><Nav/><main className="account-page about-account-page">
-		<header className="about-account-heading"><div><span className="account-kicker">ACCOUNT · YOUR PREFERENCES</span><h1>Account preferences</h1></div><Link href="/settings#profile" className="about-account-profile-link">Manage profile <ArrowRight size={15}/></Link></header>
+		<header className="about-account-heading"><div><span className="account-kicker">ACCOUNT · YOUR PREFERENCES</span><h1>Account preferences</h1></div><Link href="/profile" className="about-account-profile-link">Manage profile <ArrowRight size={15}/></Link></header>
 
 		<section className="about-policy-overview" aria-label="Account policy overview">
 			<div><span><WalletCards size={16}/> Real ACCOUNT WITHDRAWALS</span><Link href="/wallet?action=WITHDRAWAL">Open withdrawal workflow <ArrowRight size={14}/></Link></div>
@@ -26,7 +26,7 @@ export default function AboutMe(){
 
 			<section className="about-account-panel about-platform-panel" aria-labelledby="platform-policy-title">
 				<div className="about-account-panel-heading"><span className="about-account-icon"><ShieldCheck size={18}/></span><div><span className="account-kicker">HELPFUL REFERENCES</span><h2 id="platform-policy-title">Platform information</h2></div></div>
-				<div className="about-policy-links"><Link href="/terms"><span><b>Terms of use</b><small>Platform terms and conditions</small></span><ArrowRight size={15}/></Link><Link href="/privacy"><span><b>Privacy overview</b><small>How account information is handled</small></span><ArrowRight size={15}/></Link><Link href="/risk-disclosure"><span><b>Risk disclosure</b><small>Important information about investing</small></span><ArrowRight size={15}/></Link><Link href="/settings#security"><span><b>Account security</b><small>Review your available protections</small></span><ArrowRight size={15}/></Link></div>
+				<div className="about-policy-links"><Link href="/terms"><span><b>Terms of use</b><small>Platform terms and conditions</small></span><ArrowRight size={15}/></Link><Link href="/privacy"><span><b>Privacy overview</b><small>How account information is handled</small></span><ArrowRight size={15}/></Link><Link href="/risk-disclosure"><span><b>Risk disclosure</b><small>Important information about investing</small></span><ArrowRight size={15}/></Link><Link href="/security"><span><b>Account security</b><small>Review your available protections</small></span><ArrowRight size={15}/></Link></div>
 			</section>
 		</div>
 	</main></>;

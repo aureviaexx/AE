@@ -31,7 +31,7 @@ export async function POST(request:Request){
 			message:'This is a test of Aurevia browser notifications.',
 			dedupeKey,
 			relatedEntity:'PUSH_TEST',
-			actionUrl:'/settings#preferences',
+			actionUrl:'/preferences',
 		}));
 		const outbox=await db.pushOutbox.findUniqueOrThrow({where:{notificationId:notification.id},select:{id:true}});
 		const delivery=await processPushQueue(1,outbox.id,subscription.id);

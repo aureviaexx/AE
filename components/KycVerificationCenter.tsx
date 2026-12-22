@@ -519,7 +519,7 @@ export default function KycVerificationCenter({currentTier,onUpdated}:{currentTi
 			</form>}
 			{verifications.length>1&&<details className="mt-5"><summary className="cursor-pointer text-sm gold">Previous verification cases ({verifications.length-1})</summary><ul className="mt-2 divide-y divide-white/10">{verifications.slice(1).map(item=><li className="py-2 text-sm" key={item.id}>{statusCopy[item.status]||item.status.replaceAll('_',' ')} · {item.submittedAt?new Date(item.submittedAt).toLocaleDateString():'Draft'}{item.decisionReason&&<span className="block text-xs muted">{item.decisionReason}</span>}</li>)}</ul></details>}
 		</>}
-		{latest?.status==='APPROVED'&&currentTier<3&&<p className="mt-4 text-sm"><Link className="text-link" href="/settings#profile">Update profile address</Link> · <Link className="text-link" href="/tier">Review Tier 3 requirements</Link></p>}
+		{latest?.status==='APPROVED'&&currentTier<3&&<p className="mt-4 text-sm"><Link className="text-link" href="/profile">Update profile address</Link> · <Link className="text-link" href="/tier">Review Tier 3 requirements</Link></p>}
 		{latest?.status==='APPROVED'&&currentTier>=3&&<p className="mt-4 text-sm text-profit"><CheckCircle2 className="mr-2 inline" size={16}/>Approved and upgraded to Tier 3.</p>}
 	</section>;
 }

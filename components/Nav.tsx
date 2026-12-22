@@ -55,8 +55,8 @@ const moreMenuGroups=[
   {href:'/about-me',label:'About me · policies & themes',icon:UserRound},
   {href:'/kyc',label:'Identity verification / KYC',icon:ShieldCheck},
   {href:'/cards',label:'Digital cards',icon:CreditCard},
-  {href:'/settings#preferences',label:'Account settings',icon:Settings},
-  {href:'/settings#security',label:'Security',icon:ShieldCheck},
+  {href:'/preferences',label:'Account settings',icon:Settings},
+  {href:'/security',label:'Security',icon:ShieldCheck},
  ]},
  {title:'Support',links:[
   {href:'/support#assistant',label:'Aurevia AI',icon:Bot},
@@ -107,8 +107,8 @@ export default function Nav(){
    {href:'/cards',label:'Cards',group:'Account'},
    {href:'/tax-services',label:'Tax services',group:'Account'},
   {href:'/about-me',label:'About me · policies & themes',group:'Profile & support'},
-  {href:'/settings#profile',label:'Profile',group:'Profile & support'},
-  {href:'/settings#security',label:'Settings',group:'Profile & support'},
+  {href:'/profile',label:'Profile',group:'Profile & support'},
+  {href:'/security',label:'Settings',group:'Profile & support'},
   {href:'/support',label:'Help & support',group:'Profile & support'},
   {href:'/support#assistant',label:'Aurevia AI',group:'Profile & support'},
  ];
@@ -284,7 +284,7 @@ export default function Nav(){
      </form>
     </>}
    </div>
-   {homeRoute?<><NotificationBell/><Link href="/settings#profile" className="home-profile-link" aria-label="Open your profile"><ProfileAvatar className="user-topbar-avatar" size={34} alt="Your profile picture"/></Link><button ref={userMenuButtonRef} type="button" className={`user-account-back user-home-menu${open||moreRouteActive?' is-active':''}`} aria-label={open?'Close account navigation':'Open account navigation'} aria-expanded={open} aria-controls="user-more-menu" onClick={()=>setOpen(value=>!value)}>{open?<X size={17} aria-hidden="true"/>:<Menu size={17} aria-hidden="true"/>}<span className="user-home-menu-label">{open?'Close':'Menu'}</span></button></>:<><button type="button" className="user-account-back" onClick={goBack} aria-label="Go back to previous page" title="Go back to previous page"><ArrowLeft size={16} aria-hidden="true"/></button><NotificationBell/><button ref={userMenuButtonRef} type="button" className={`user-account-back user-topbar-more${open||moreRouteActive?' is-active':''}`} aria-label="More account navigation" aria-expanded={open} aria-controls="user-more-menu" onClick={()=>setOpen(value=>!value)}><MoreHorizontal size={17} aria-hidden="true"/></button><LanguageSelector/></>}
+   {homeRoute?<><NotificationBell/><Link href="/profile" className="home-profile-link" aria-label="Open your profile"><ProfileAvatar className="user-topbar-avatar" size={34} alt="Your profile picture"/></Link><button ref={userMenuButtonRef} type="button" className={`user-account-back user-home-menu${open||moreRouteActive?' is-active':''}`} aria-label={open?'Close account navigation':'Open account navigation'} aria-expanded={open} aria-controls="user-more-menu" onClick={()=>setOpen(value=>!value)}>{open?<X size={17} aria-hidden="true"/>:<Menu size={17} aria-hidden="true"/>}<span className="user-home-menu-label">{open?'Close':'Menu'}</span></button></>:<><button type="button" className="user-account-back" onClick={goBack} aria-label="Go back to previous page" title="Go back to previous page"><ArrowLeft size={16} aria-hidden="true"/></button><NotificationBell/><button ref={userMenuButtonRef} type="button" className={`user-account-back user-topbar-more${open||moreRouteActive?' is-active':''}`} aria-label="More account navigation" aria-expanded={open} aria-controls="user-more-menu" onClick={()=>setOpen(value=>!value)}><MoreHorizontal size={17} aria-hidden="true"/></button><LanguageSelector/></>}
   </div>
    {!homeRoute&&<span className="user-topbar-identity"><ProfileAvatar className="user-topbar-avatar" size={32} alt="Your profile picture"/><span><b>{data.user.name||data.user.email}</b><AccountTierBadge tier={tierLabel}/></span></span>}
    {modeError&&<span className="user-mode-error" role="alert">{modeError}</span>}
@@ -301,7 +301,7 @@ export default function Nav(){
   {open&&<button type="button" className="user-more-backdrop" aria-label="Close account menu" tabIndex={-1} onClick={close}/>}
   <section ref={userNavRef} id="user-more-menu" className="user-more-menu" role="dialog" aria-modal={open||undefined} aria-labelledby="user-more-title" hidden={!open}>
    <header className="user-more-heading"><div><span>ACCOUNT NAVIGATION</span><h2 id="user-more-title">More</h2></div><button type="button" className="user-more-close" aria-label="Close More menu" onClick={close}><X size={18}/></button></header>
-   <div className="user-more-profile"><ProfileAvatar className="user-topbar-avatar" size={36} alt="Your profile picture"/><span><b>{data.user.name||data.user.email}</b><AccountTierBadge tier={tierLabel}/></span><Link href="/settings#profile" onClick={close}>Profile</Link></div>
+   <div className="user-more-profile"><ProfileAvatar className="user-topbar-avatar" size={36} alt="Your profile picture"/><span><b>{data.user.name||data.user.email}</b><AccountTierBadge tier={tierLabel}/></span><Link href="/profile" onClick={close}>Profile</Link></div>
    <div className="user-more-theme"><span>Appearance</span><ThemeToggle/></div>
   <div className="user-more-groups">{visibleMoreMenuGroups.map(group=><section className="user-more-group" key={group.title} aria-label={group.title}><h3>{group.title}</h3>{group.links.map(({href,label,icon:Icon})=><Link href={href} key={href} aria-current={active(href)?'page':undefined} onClick={close}><AureviaIcon icon={Icon} size={17} strokeWidth={1.7}/><span>{label}</span></Link>)}</section>)}
     {currentMode!=='DEMO'&&<section className="user-more-group" aria-label="Additional account pages"><h3>Additional</h3><Link href="/tax-services" aria-current={active('/tax-services')?'page':undefined} onClick={close}><FileText size={17}/><span>Tax services</span></Link></section>}

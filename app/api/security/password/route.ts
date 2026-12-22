@@ -36,7 +36,7 @@ export async function POST(request:Request){
 				title:'Password changed',
 				message:'Your Aurevia account password was changed. Other active sessions were signed out. If you did not make this change, contact support immediately.',
 				dedupeKey:`security:${user.id}:password-changed:${now.toISOString()}`,
-				actionUrl:'/settings#security',
+				actionUrl:'/security',
 			});
 			await tx.auditLog.create({data:{actorId:user.id,action:'PASSWORD_CHANGED',entity:'USER',entityId:user.id,metadata:{activeSessionsRevoked:true}}});
 		},{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
