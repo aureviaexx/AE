@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 45
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
     steps:
       - name: Verify Render API credential
         run: |
@@ -29,23 +30,17 @@ jobs:
           requested='${{ inputs.commit_sha }}'
           sha="${requested:-${GITHUB_SHA}}"
           echo "Commit: $sha"
-          page=1
           : > /tmp/services.json
-          while :; do
-            response=$(curl -fsS "https://api.render.com/v1/services?limit=100&cursor=$page" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json')
-            printf '%s\n' "$response" >> /tmp/services.json
-            break
-          done
+          if test -n "$RENDER_SERVICE_ID"; then
+            curl -fsS "https://api.render.com/v1/services/$RENDER_SERVICE_ID" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' > /tmp/services.json
+          else
+            curl -fsS "https://api.render.com/v1/services?limit=100" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' > /tmp/services.json
+          fi
           python3 - <<'PY' > /tmp/service.json
 import json
 from pathlib import Path
-lines=Path('/tmp/services.json').read_text().splitlines()
-items=[]
-for line in lines:
-    if not line.strip(): continue
-    data=json.loads(line)
-    if isinstance(data,list): items.extend(data)
-    elif isinstance(data,dict): items.append(data)
+data=json.loads(Path('/tmp/services.json').read_text())
+items=data if isinstance(data,list) else [data]
 services=[]
 for item in items:
     s=item.get('service',item)
@@ -54,7 +49,7 @@ text=lambda v: json.dumps(v,sort_keys=True).lower()
 def score(s):
     t=text(s)
     n=0
-    if 'aureviaxexx/ae' in t or 'aureviaexx/ae' in t or 'github.com/aureviaexx/ae' in t: n+=100
+    if 'aureviaexx/ae' in t or 'github.com/aureviaexx/ae' in t: n+=100
     if 'aurevia-et63.onrender.com' in t: n+=80
     if str(s.get('name','')).lower()=='aurevia': n+=50
     return n
